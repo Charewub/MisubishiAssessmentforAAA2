@@ -1,1 +1,807 @@
 
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>4C Application Check-in #2 - Mitsubishi Chemical</title>
+    <!-- Google Fonts: Kanit -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <!-- SweetAlert2 CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        :root {
+            --mitsu-red: #E60012;
+            --mitsu-red-light: #fff5f5;
+            --mitsu-dark: #222222;
+            --mitsu-gray: #f4f5f7;
+            --border-color: #e0e0e0;
+        }
+
+        * {
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: 'Kanit', sans-serif;
+            margin: 0;
+            padding: 16px;
+            background-color: var(--mitsu-gray);
+            color: var(--mitsu-dark);
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 820px;
+            margin: 0 auto;
+            background-color: #ffffff;
+            padding: 36px;
+            border-radius: 10px;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            border-top: 6px solid var(--mitsu-red);
+        }
+
+        .banner-container {
+            width: 100%;
+            margin-bottom: 18px;
+            text-align: center;
+        }
+
+        .banner-container img {
+            width: 100%;
+            height: auto;
+            border-radius: 6px;
+            display: block;
+        }
+
+        .header-brand {
+            text-align: center;
+            margin-bottom: 24px;
+        }
+
+        .header-brand .subtitle {
+            color: var(--mitsu-red);
+            font-weight: 600;
+            font-size: 1.45em;
+            line-height: 1.3;
+        }
+
+        .header-brand .sub-desc {
+            color: #666;
+            font-size: 0.94em;
+            font-weight: 300;
+            margin-top: 4px;
+        }
+
+        .instructions {
+            background-color: #fdf2f2;
+            padding: 14px 18px;
+            border-left: 4px solid var(--mitsu-red);
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 26px;
+            color: #333;
+            font-weight: 300;
+            font-size: 0.95em;
+            line-height: 1.6;
+        }
+
+        h2 {
+            color: var(--mitsu-dark);
+            font-weight: 600;
+            font-size: 1.12em;
+            margin-top: 28px;
+            margin-bottom: 14px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid var(--mitsu-red);
+        }
+
+        .grid-2 {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label.field-label {
+            font-weight: 500;
+            display: block;
+            margin-bottom: 8px;
+            color: var(--mitsu-dark);
+            font-size: 0.98em;
+        }
+
+        input[type="text"], input[type="email"], textarea {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 16px;
+            font-family: 'Kanit', sans-serif;
+            font-weight: 300;
+            transition: border-color 0.2s, box-shadow 0.2s;
+            background: #fff;
+        }
+
+        input[type="text"]:focus, input[type="email"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--mitsu-red);
+            box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.12);
+        }
+
+        textarea {
+            min-height: 115px;
+            resize: vertical;
+        }
+
+        /* Selectable Pills for Stakeholder */
+        .pill-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .pill-option {
+            position: relative;
+        }
+
+        .pill-option input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .pill-label {
+            display: flex;
+            align-items: center;
+            min-height: 48px;
+            padding: 10px 14px;
+            border: 1.5px solid #d5d5d5;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 400;
+            font-size: 0.95em;
+            background: #fff;
+            transition: all 0.2s;
+        }
+
+        .pill-option input:checked + .pill-label {
+            border-color: var(--mitsu-red);
+            background-color: var(--mitsu-red-light);
+            color: var(--mitsu-red);
+            font-weight: 500;
+        }
+
+        /* Expandable Model Cards */
+        .model-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .model-card {
+            border: 1.5px solid #dcdcdc;
+            border-radius: 8px;
+            background: #fafafa;
+            overflow: hidden;
+            transition: border-color 0.2s, background-color 0.2s;
+        }
+
+        .model-card.selected {
+            border-color: var(--mitsu-red);
+            background-color: var(--mitsu-red-light);
+        }
+
+        .model-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 12px 14px;
+            gap: 10px;
+        }
+
+        .model-select-area {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            flex: 1;
+            cursor: pointer;
+            min-height: 32px;
+        }
+
+        .model-select-area input {
+            display: none;
+        }
+
+        .model-check {
+            width: 22px;
+            height: 22px;
+            min-width: 22px;
+            border: 2px solid #bbb;
+            border-radius: 5px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            font-size: 14px;
+            color: transparent;
+            transition: all 0.2s;
+        }
+
+        .model-card.selected .model-check {
+            background-color: var(--mitsu-red);
+            border-color: var(--mitsu-red);
+            color: #fff;
+        }
+
+        .model-title {
+            font-weight: 500;
+            font-size: 0.98em;
+            color: var(--mitsu-dark);
+        }
+
+        .btn-expand {
+            background: #ffffff;
+            border: 1px solid #d0d0d0;
+            border-radius: 20px;
+            padding: 6px 12px;
+            font-family: 'Kanit', sans-serif;
+            font-size: 0.8em;
+            color: #555;
+            cursor: pointer;
+            white-space: nowrap;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            transition: all 0.2s;
+        }
+
+        .btn-expand:hover {
+            border-color: var(--mitsu-red);
+            color: var(--mitsu-red);
+        }
+
+        .btn-expand .arrow {
+            display: inline-block;
+            transition: transform 0.25s;
+            font-size: 0.75em;
+        }
+
+        .model-card.expanded .btn-expand .arrow {
+            transform: rotate(180deg);
+        }
+
+        .model-body {
+            display: none;
+            padding: 10px 14px 14px 48px;
+            font-size: 0.88em;
+            color: #444;
+            font-weight: 300;
+            border-top: 1px dashed #e2e2e2;
+            background: rgba(255, 255, 255, 0.7);
+        }
+
+        .model-card.expanded .model-body {
+            display: block;
+        }
+
+        .model-body ul {
+            margin: 6px 0 0 0;
+            padding-left: 18px;
+        }
+
+        .model-body li {
+            margin-bottom: 4px;
+        }
+
+        .model-body strong {
+            font-weight: 500;
+            color: #222;
+        }
+
+        /* Impact Rating Scale 1-5 */
+        .rating-group {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 8px;
+        }
+
+        .rating-item {
+            position: relative;
+        }
+
+        .rating-item input {
+            position: absolute;
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .rating-label {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 12px 6px;
+            height: 100%;
+            border: 1.5px solid #d5d5d5;
+            border-radius: 8px;
+            cursor: pointer;
+            background: #fff;
+            transition: all 0.2s;
+        }
+
+        .rating-num {
+            font-size: 1.25em;
+            font-weight: 600;
+            color: var(--mitsu-dark);
+        }
+
+        .rating-title {
+            font-size: 0.78em;
+            font-weight: 500;
+            color: var(--mitsu-red);
+            margin-top: 2px;
+        }
+
+        .rating-text {
+            font-size: 0.72em;
+            color: #666;
+            font-weight: 300;
+            margin-top: 2px;
+            line-height: 1.3;
+        }
+
+        .rating-item input:checked + .rating-label {
+            border-color: var(--mitsu-red);
+            background-color: var(--mitsu-red);
+        }
+
+        .rating-item input:checked + .rating-label .rating-num,
+        .rating-item input:checked + .rating-label .rating-title,
+        .rating-item input:checked + .rating-label .rating-text {
+            color: #fff;
+        }
+
+        .btn-submit {
+            background-color: var(--mitsu-red);
+            color: white;
+            padding: 15px 24px;
+            font-size: 1.08em;
+            font-weight: 500;
+            font-family: 'Kanit', sans-serif;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            width: 100%;
+            margin-top: 24px;
+            text-transform: uppercase;
+            transition: background-color 0.25s;
+        }
+
+        .btn-submit:hover {
+            background-color: #b8000e;
+        }
+
+        .swal2-popup {
+            font-family: 'Kanit', sans-serif !important;
+        }
+
+        /* Mobile Compatibility View */
+        @media (max-width: 640px) {
+            body {
+                padding: 10px;
+            }
+            .container {
+                padding: 20px 16px;
+                border-radius: 8px;
+            }
+            .header-brand .subtitle {
+                font-size: 1.25em;
+            }
+            .grid-2, .pill-grid {
+                grid-template-columns: 1fr;
+            }
+            .model-header {
+                padding: 12px;
+            }
+            .model-body {
+                padding: 10px 12px 12px 14px;
+            }
+            .rating-group {
+                grid-template-columns: 1fr;
+                gap: 8px;
+            }
+            .rating-label {
+                flex-direction: row;
+                justify-content: flex-start;
+                text-align: left;
+                padding: 10px 14px;
+                gap: 12px;
+            }
+            .rating-num {
+                min-width: 26px;
+                text-align: center;
+                font-size: 1.3em;
+            }
+            .rating-meta {
+                display: flex;
+                flex-direction: column;
+            }
+            .rating-title {
+                font-size: 0.88em;
+                margin-top: 0;
+            }
+            .rating-text {
+                font-size: 0.82em;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <!-- Banner -->
+    <div class="banner-container">
+        <img src="https://i.postimg.cc/pLvwQcyb/Screenshot-2026-09-25-105253.png" alt="4C Building Blocks Banner">
+    </div>
+
+    <!-- Header -->
+    <div class="header-brand">
+        <div class="subtitle">4C Application Check-in #2</div>
+        <div class="sub-desc">Team &amp; Stakeholder Adaptation | 4C Building Blocks Leadership Program</div>
+    </div>
+
+    <div class="instructions">
+        <strong>Assignment 2:</strong> โปรดใส่เรื่องราว 1 เรื่องที่คุณได้นำแนวคิด 4C มาปรับใช้ในการทำงานร่วมกับทีมหรือผู้เกี่ยวข้อง โดยเลือกเครื่องมือที่ใช้จริงและสรุปผลลัพธ์ที่เกิดขึ้นสั้นๆ<br>
+        (สามารถกดปุ่ม <strong>"ทบทวนเนื้อหา"</strong> เพื่อทบทวนแต่ละหัวข้อได้)
+    </div>
+
+    <form id="assignment2Form">
+        <!-- Section 1: Personal Info -->
+        <h2>1. Participant Information</h2>
+        <div class="grid-2">
+            <div class="form-group">
+                <label class="field-label" for="fullname">Name - Surname (English Only) *</label>
+                <input type="text" id="fullname" name="fullname" placeholder="e.g., John Doe" required>
+            </div>
+            <div class="form-group">
+                <label class="field-label" for="email">Email Address *</label>
+                <input type="email" id="email" name="email" placeholder="e.g., john.doe@xxxxxxx.com" required>
+            </div>
+        </div>
+
+        <!-- Section 2: Stakeholder & 4C Models -->
+        <h2>2. บริบทและแนวคิดที่นำไปประยุกต์ใช้ (Context &amp; 4C Models)</h2>
+
+        <div class="form-group">
+            <label class="field-label">คุณได้ปรับตัว (Adapt) เพื่อทำงานร่วมกับกลุ่มใดเป็นหลักในเหตุการณ์นี้? (เลือก 1 ข้อ) *</label>
+            <div class="pill-grid">
+                <label class="pill-option">
+                    <input type="radio" name="stakeholder" value="Team / ลูกน้องในสังกัด">
+                    <span class="pill-label">Team / ลูกน้องในสังกัด</span>
+                </label>
+                <label class="pill-option">
+                    <input type="radio" name="stakeholder" value="Cross-functional / เพื่อนร่วมงานข้ามแผนก">
+                    <span class="pill-label">Cross-functional / เพื่อนร่วมงานข้ามแผนก</span>
+                </label>
+                <label class="pill-option">
+                    <input type="radio" name="stakeholder" value="Management / หัวหน้างาน-ผู้บริหาร">
+                    <span class="pill-label">Management / หัวหน้างาน-ผู้บริหาร</span>
+                </label>
+                <label class="pill-option">
+                    <input type="radio" name="stakeholder" value="External / ลูกค้า-คู่ค้าภายนอก">
+                    <span class="pill-label">External / ลูกค้า-คู่ค้าภายนอก</span>
+                </label>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <label class="field-label">แนวคิดหรือเครื่องมือ 4C ที่นำมาใช้จริง (เลือกได้มากกว่า 1 ข้อ) *</label>
+            <div class="model-list">
+
+                <!-- Model 1: DISC -->
+                <div class="model-card">
+                    <div class="model-header">
+                        <label class="model-select-area">
+                            <input type="checkbox" name="models" value="DISC Communication" onchange="toggleSelect(this)">
+                            <span class="model-check">✓</span>
+                            <span class="model-title">DISC Communication Style</span>
+                        </label>
+                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                            ทบทวนเนื้อหา <span class="arrow">▼</span>
+                        </button>
+                    </div>
+                    <div class="model-body">
+                        ปรับวิธีการสื่อสารให้สอดคล้องกับสไตล์พฤติกรรมของอีกฝ่าย:
+                        <ul>
+                            <li><strong>D (Dominance):</strong> มุ่งผลลัพธ์ ตัดสินใจเร็ว — ควรสื่อสารกระชับ เปิดด้วยประเด็นหลัก ผลลัพธ์ และ Decision ที่ต้องการ</li>
+                            <li><strong>I (Influence):</strong> ชอบความสัมพันธ์ แรงบันดาลใจ — ควรเปิดโอกาสให้แลกเปลี่ยนไอเดีย เน้นภาพรวมและพลังบวก</li>
+                            <li><strong>S (Steadiness):</strong> รักความมั่นคง เป็นขั้นตอน — ควรสื่อสารอย่างใจเย็น ชัดเจน ให้เวลาปรับตัว และรับฟังความกังวล</li>
+                            <li><strong>C (Conscientiousness):</strong> เน้นความถูกต้อง ตรรกะ — ควรเตรียมข้อมูล หลักฐาน เหตุผล และรายละเอียดที่ตรวจสอบได้</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Model 2: PLUS -->
+                <div class="model-card">
+                    <div class="model-header">
+                        <label class="model-select-area">
+                            <input type="checkbox" name="models" value="PLUS Model" onchange="toggleSelect(this)">
+                            <span class="model-check">✓</span>
+                            <span class="model-title">PLUS Model (Collaboration)</span>
+                        </label>
+                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                            ทบทวนเนื้อหา <span class="arrow">▼</span>
+                        </button>
+                    </div>
+                    <div class="model-body">
+                        เครื่องมือสร้างความร่วมมือเมื่อเกิดความเห็นต่างหรือทำงานข้ามแผนก:
+                        <ul>
+                            <li><strong>P – Purpose:</strong> ดึงทุกฝ่ายกลับมาเห็นเป้าหมายร่วม (Shared Purpose) ก่อนถกเถียงวิธีทำ</li>
+                            <li><strong>L – Listen:</strong> รับฟังมุมมอง ข้อจำกัด และความต้องการของอีกฝ่ายอย่างแท้จริง</li>
+                            <li><strong>U – Understanding:</strong> ตรวจสอบความเข้าใจให้ตรงกัน (Shared Meaning) ลดการตีความคลาดเคลื่อน</li>
+                            <li><strong>S – Synergy:</strong> นำความแตกต่างมา Co-create ทางเลือกใหม่ที่ดีกว่าแนวทางเดิมของแต่ละฝ่าย</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Model 3: FOUR x FLEX -->
+                <div class="model-card">
+                    <div class="model-header">
+                        <label class="model-select-area">
+                            <input type="checkbox" name="models" value="FOUR x FLEX" onchange="toggleSelect(this)">
+                            <span class="model-check">✓</span>
+                            <span class="model-title">FOUR × FLEX (Readiness &amp; Leadership)</span>
+                        </label>
+                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                            ทบทวนเนื้อหา <span class="arrow">▼</span>
+                        </button>
+                    </div>
+                    <div class="model-body">
+                        ประเมินความพร้อมของทีมงาน <strong>แยกตามราย Task</strong> แล้วปรับสไตล์การนำให้เหมาะสม:
+                        <ul>
+                            <li><strong>Fresh Starter → Framing:</strong> ทักษะใหม่แต่ใจพร้อม — ให้ Direction และกรอบการทำงานที่ชัดเจน</li>
+                            <li><strong>Onward Learner → Leading:</strong> เริ่มทำได้บ้างแต่เริ่มสับสน/มั่นใจลด — ให้ทั้ง Direction และ Support</li>
+                            <li><strong>Unsteady Performer → Encouraging:</strong> มีทักษะดีแต่ขาดความมั่นใจ/Ownership — ลดการสั่ง เพิ่มการตั้งคำถามและกำลังใจ</li>
+                            <li><strong>Reliable Contributor → Xcellerating:</strong> เก่งและมั่นใจสูง — มอบ Autonomy ให้ตัดสินใจและต่อยอดเอง</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Model 4: Systemic & Creative -->
+                <div class="model-card">
+                    <div class="model-header">
+                        <label class="model-select-area">
+                            <input type="checkbox" name="models" value="Systemic & Creative Thinking" onchange="toggleSelect(this)">
+                            <span class="model-check">✓</span>
+                            <span class="model-title">Systemic &amp; Creative Thinking</span>
+                        </label>
+                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                            ทบทวนเนื้อหา <span class="arrow">▼</span>
+                        </button>
+                    </div>
+                    <div class="model-body">
+                        การแก้ปัญหาเชิงระบบและการสร้างทางเลือกใหม่:
+                        <ul>
+                            <li><strong>Holistic Thinking:</strong> มองปัญหาเป็นภาพรวมและองค์ประกอบทั้งหมดของระบบก่อนด่วนสรุปสาเหตุ</li>
+                            <li><strong>Network Thinking:</strong> วิเคราะห์ความเชื่อมโยงว่าตัวแปรหรือแผนกต่างๆ ส่งผลกระทบต่อกันอย่างไร</li>
+                            <li><strong>Lateral Thinking:</strong> ก้าวออกจากวิธีเดิม ยืมแนวคิดใหม่มาประยุกต์ และปลดล็อกอุปสรรคเชิงระบบ (Systemic Snag)</li>
+                        </ul>
+                    </div>
+                </div>
+
+                <!-- Model 5: Mind OS & Inclusion -->
+                <div class="model-card">
+                    <div class="model-header">
+                        <label class="model-select-area">
+                            <input type="checkbox" name="models" value="Mind OS & Inclusion/Transparency" onchange="toggleSelect(this)">
+                            <span class="model-check">✓</span>
+                            <span class="model-title">Mind OS, Transparency &amp; Inclusion</span>
+                        </label>
+                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                            ทบทวนเนื้อหา <span class="arrow">▼</span>
+                        </button>
+                    </div>
+                    <div class="model-body">
+                        การสร้างวัฒนธรรมทีมที่พร้อมปรับตัวและเชื่อใจกัน:
+                        <ul>
+                            <li><strong>Upgrade Mind OS:</strong> สร้างโอกาสให้ทีมทดลองและเห็นความสำเร็จเล็กๆ เพื่อเปลี่ยนความเชื่อว่า "พัฒนาได้"</li>
+                            <li><strong>Transparency:</strong> สื่อสารสถานการณ์จริงอย่างตรงไปตรงมา พร้อมเปิดให้ทีมมีส่วนร่วมแก้ปัญหา</li>
+                            <li><strong>Inclusion:</strong> เปิดพื้นที่ให้มุมมองที่แตกต่างได้รับการรับฟังและพิจารณาอย่างเท่าเทียม</li>
+                        </ul>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Section 3: Action & Result -->
+        <h2>3. การลงมือทำและผลลัพธ์ที่เกิดขึ้นจริง (Action &amp; Real Result)</h2>
+
+        <div class="form-group">
+            <label class="field-label" for="before_adapt">Before → Adapt: เดิมติดขัดเรื่องอะไร และคุณปรับเปลี่ยนวิธีสื่อสารหรือการทำงานอย่างไร? *</label>
+            <textarea id="before_adapt" name="before_adapt" placeholder="ระบุสถานการณ์เดิม และสิ่งที่คุณปรับเปลี่ยนในการพูดหรือลงมือทำจริง..." required></textarea>
+        </div>
+
+        <div class="form-group">
+            <label class="field-label" for="real_result">Real Result: ปฏิกิริยาของอีกฝ่าย หรือผลลัพธ์ของงานเปลี่ยนไปอย่างไร? *</label>
+            <textarea id="real_result" name="real_result" placeholder="ระบุผลลัพธ์ที่สังเกตได้จริง เช่น การตัดสินใจเร็วขึ้น ความขัดแย้งลดลง หรือทีมมี Ownership มากขึ้น..." required></textarea>
+        </div>
+
+        <!-- Section 4: Impact Rating -->
+        <h2>4. ประเมินระดับผลลัพธ์ (Impact Self-Assessment)</h2>
+        <div class="form-group">
+            <label class="field-label">ระดับ Impact ที่เกิดขึ้นจากการ Adapt ในครั้งนี้ *</label>
+            <div class="rating-group">
+                <label class="rating-item">
+                    <input type="radio" name="impact_rating" value="1 - Minimal Impact">
+                    <span class="rating-label">
+                        <span class="rating-num">1</span>
+                        <span class="rating-meta">
+                            <span class="rating-title">Minimal Impact</span>
+                            <span class="rating-text">ยังไม่เห็นผลกระทบเชิงบวกต่อเนื้องาน</span>
+                        </span>
+                    </span>
+                </label>
+                <label class="rating-item">
+                    <input type="radio" name="impact_rating" value="2 - Emerging Impact">
+                    <span class="rating-label">
+                        <span class="rating-num">2</span>
+                        <span class="rating-meta">
+                            <span class="rating-title">Emerging Impact</span>
+                            <span class="rating-text">เริ่มเห็นการตอบรับที่ดีขึ้นในระดับบุคคล</span>
+                        </span>
+                    </span>
+                </label>
+                <label class="rating-item">
+                    <input type="radio" name="impact_rating" value="3 - Moderate Impact">
+                    <span class="rating-label">
+                        <span class="rating-num">3</span>
+                        <span class="rating-meta">
+                            <span class="rating-title">Moderate Impact</span>
+                            <span class="rating-text">ช่วยให้งานราบรื่นและลดแรงเสียดทานได้</span>
+                        </span>
+                    </span>
+                </label>
+                <label class="rating-item">
+                    <input type="radio" name="impact_rating" value="4 - High Impact">
+                    <span class="rating-label">
+                        <span class="rating-num">4</span>
+                        <span class="rating-meta">
+                            <span class="rating-title">High Impact</span>
+                            <span class="rating-text">สร้างผลลัพธ์ชัดเจนต่อทีมและเป้าหมาย</span>
+                        </span>
+                    </span>
+                </label>
+                <label class="rating-item">
+                    <input type="radio" name="impact_rating" value="5 - Transformational">
+                    <span class="rating-label">
+                        <span class="rating-num">5</span>
+                        <span class="rating-meta">
+                            <span class="rating-title">Transformational</span>
+                            <span class="rating-text">ยกระดับผลลัพธ์อย่างก้าวกระโดดและยั่งยืน</span>
+                        </span>
+                    </span>
+                </label>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">Submit Check-in</button>
+    </form>
+</div>
+
+<script>
+    // นำ Web App URL ของ Google Apps Script สำหรับ Assignment 2 มาวางตรงนี้
+    const scriptURL = 'https://script.google.com/macros/s/AKfycbw3UsJ7STpSwQuelSRQjxsPgAVTwxDoZkzNo2Qtto1g4vM4Rux9zXiSklAyA7ekCMd_/exec';
+
+    function toggleSelect(checkbox) {
+        const card = checkbox.closest('.model-card');
+        if (checkbox.checked) {
+            card.classList.add('selected');
+        } else {
+            card.classList.remove('selected');
+        }
+    }
+
+    function toggleExpand(button) {
+        const card = button.closest('.model-card');
+        const isExpanded = card.classList.toggle('expanded');
+        button.innerHTML = isExpanded ? 'ซ่อนสรุป <span class="arrow">▼</span>' : 'ทบทวนเนื้อหา <span class="arrow">▼</span>';
+    }
+
+    document.getElementById('assignment2Form').addEventListener('submit', function(e) {
+        e.preventDefault();
+
+        const fullname = document.getElementById('fullname').value.trim();
+        const email = document.getElementById('email').value.trim();
+        const stakeholder = document.querySelector('input[name="stakeholder"]:checked');
+        const modelsChecked = Array.from(document.querySelectorAll('input[name="models"]:checked')).map(el => el.value);
+        const beforeAdapt = document.getElementById('before_adapt').value.trim();
+        const realResult = document.getElementById('real_result').value.trim();
+        const impactRating = document.querySelector('input[name="impact_rating"]:checked');
+
+        if (!/^[a-zA-Z\s]+$/.test(fullname)) {
+            Swal.fire({ icon: 'error', title: 'Invalid Name', text: 'กรุณากรอกชื่อ-นามสกุล เป็นภาษาอังกฤษเท่านั้น', confirmButtonColor: '#E60012' });
+            return;
+        }
+        if (!stakeholder) {
+            Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณาเลือกกลุ่ม Stakeholder ที่คุณปรับตัวด้วย', confirmButtonColor: '#E60012' });
+            return;
+        }
+        if (modelsChecked.length === 0) {
+            Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณาเลือกแนวคิด 4C ที่นำไปใช้จริงอย่างน้อย 1 ข้อ', confirmButtonColor: '#E60012' });
+            return;
+        }
+        if (!impactRating) {
+            Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณาประเมินระดับ Impact (1-5)', confirmButtonColor: '#E60012' });
+            return;
+        }
+
+        Swal.fire({
+            title: 'ยืนยันการส่งข้อมูล?',
+            text: 'โปรดตรวจสอบความถูกต้องก่อนกดยืนยัน',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#E60012',
+            cancelButtonColor: '#555555',
+            confirmButtonText: 'ยืนยันการส่ง',
+            cancelButtonText: 'ยกเลิก'
+        }).then((result) => {
+            if (result.isConfirmed) {
+                Swal.fire({
+                    title: 'กำลังบันทึกข้อมูล...',
+                    allowOutsideClick: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                const formData = new FormData();
+                formData.append('fullname', fullname);
+                formData.append('email', email);
+                formData.append('stakeholder', stakeholder.value);
+                formData.append('models', modelsChecked.join(', '));
+                formData.append('before_adapt', beforeAdapt);
+                formData.append('real_result', realResult);
+                formData.append('impact_rating', impactRating.value);
+
+                fetch(scriptURL, { method: 'POST', body: formData })
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.result === 'success') {
+                            Swal.fire({
+                                title: 'บันทึกสำเร็จ!',
+                                text: 'ระบบได้รับข้อมูล 4C Application Check-in #2 ของคุณเรียบร้อยแล้ว',
+                                icon: 'success',
+                                confirmButtonColor: '#E60012'
+                            }).then(() => {
+                                document.getElementById('assignment2Form').reset();
+                                document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected', 'expanded'));
+                                document.querySelectorAll('.btn-expand').forEach(b => b.innerHTML = 'ทบทวนเนื้อหา <span class="arrow">▼</span>');
+                                window.scrollTo(0, 0);
+                            });
+                        } else {
+                            throw new Error(data.error || 'Unknown error');
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        Swal.fire({
+                            title: 'เกิดข้อผิดพลาด',
+                            text: 'ไม่สามารถส่งข้อมูลได้ กรุณาลองใหม่อีกครั้ง',
+                            icon: 'error',
+                            confirmButtonColor: '#E60012'
+                        });
+                    });
+            }
+        });
+    });
+</script>
+</body>
+</html>
