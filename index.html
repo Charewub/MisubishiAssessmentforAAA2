@@ -1,19 +1,19 @@
-
 <!DOCTYPE html>
 <html lang="th">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>4C Application Check-in #2 - Mitsubishi Chemical</title>
+    <title>4C Application Assignment #2 - Mitsubishi Chemical</title>
     <!-- Google Fonts: Kanit -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://gstatic.com" crossorigin>
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- SweetAlert2 CDN -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         :root {
             --mitsu-red: #E60012;
+            --mitsu-red-dark: #b8000e;
             --mitsu-red-light: #fff5f5;
             --mitsu-dark: #222222;
             --mitsu-gray: #f4f5f7;
@@ -34,6 +34,16 @@
             line-height: 1.5;
         }
 
+        /* โหมดแสดงเฉพาะการ์ดหลัง Submit */
+        body.result-only {
+            background-color: #ffffff;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+        }
+
         .container {
             max-width: 820px;
             margin: 0 auto;
@@ -42,6 +52,24 @@
             border-radius: 10px;
             box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
             border-top: 6px solid var(--mitsu-red);
+        }
+
+        .container.result-only {
+            max-width: 440px;
+            width: 100%;
+            padding: 0;
+            margin: 0 auto;
+            border-top: none;
+            box-shadow: none;
+            background: transparent;
+            border-radius: 0;
+        }
+
+        body.result-only .banner-container,
+        body.result-only .header-brand,
+        body.result-only .step-indicator,
+        body.result-only #assignment2Form {
+            display: none !important;
         }
 
         .banner-container {
@@ -59,7 +87,7 @@
 
         .header-brand {
             text-align: center;
-            margin-bottom: 24px;
+            margin-bottom: 20px;
         }
 
         .header-brand .subtitle {
@@ -76,6 +104,44 @@
             margin-top: 4px;
         }
 
+        /* Step Indicator (2 Steps) */
+        .step-indicator {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 10px;
+            margin-bottom: 24px;
+        }
+
+        .step-badge {
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 500;
+            background: #eeeeee;
+            color: #777;
+            transition: all 0.2s;
+            text-align: center;
+        }
+
+        .step-badge.active {
+            background: var(--mitsu-red);
+            color: #fff;
+        }
+
+        .step-badge.done {
+            background: #fde2e4;
+            color: var(--mitsu-red);
+        }
+
+        .form-step, .result-view {
+            display: none;
+        }
+
+        .form-step.active, .result-view.active {
+            display: block;
+        }
+
         .instructions {
             background-color: #fdf2f2;
             padding: 14px 18px;
@@ -85,7 +151,7 @@
             color: #333;
             font-weight: 300;
             font-size: 0.95em;
-            line-height: 1.6;
+            line-height: 1.65;
         }
 
         h2 {
@@ -98,6 +164,23 @@
             border-bottom: 2px solid var(--mitsu-red);
         }
 
+        .section-subtitle {
+            font-size: 0.93em;
+            color: #555;
+            font-weight: 300;
+            margin-top: -6px;
+            margin-bottom: 20px;
+        }
+
+        .field-subdesc {
+            font-size: 0.88em;
+            color: #666;
+            font-weight: 300;
+            margin-top: -4px;
+            margin-bottom: 10px;
+            line-height: 1.5;
+        }
+
         .grid-2 {
             display: grid;
             grid-template-columns: 1fr 1fr;
@@ -105,7 +188,7 @@
         }
 
         .form-group {
-            margin-bottom: 20px;
+            margin-bottom: 22px;
         }
 
         label.field-label {
@@ -116,7 +199,7 @@
             font-size: 0.98em;
         }
 
-        input[type="text"], input[type="email"], textarea {
+        input[type="text"], input[type="email"], textarea, select {
             width: 100%;
             padding: 12px 14px;
             border: 1px solid #ccc;
@@ -126,9 +209,10 @@
             font-weight: 300;
             transition: border-color 0.2s, box-shadow 0.2s;
             background: #fff;
+            color: var(--mitsu-dark);
         }
 
-        input[type="text"]:focus, input[type="email"]:focus, textarea:focus {
+        input[type="text"]:focus, input[type="email"]:focus, textarea:focus, select:focus {
             outline: none;
             border-color: var(--mitsu-red);
             box-shadow: 0 0 0 3px rgba(230, 0, 18, 0.12);
@@ -370,24 +454,254 @@
             color: #fff;
         }
 
-        .btn-submit {
-            background-color: var(--mitsu-red);
+        /* Journey Step Box */
+        .journey-card {
+            background: #fafafa;
+            border: 1px solid #e6e6e6;
+            border-left: 4px solid var(--mitsu-red);
+            border-radius: 0 6px 6px 0;
+            padding: 18px;
+            margin-bottom: 18px;
+        }
+
+        /* ================= POST-SUBMIT SUMMARY CARD (แสดงเฉพาะการ์ดนี้) ================= */
+        .summary-preview-wrap {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 0;
+        }
+
+        .commitment-card, .commitment-card * {
+            font-family: 'Kanit', sans-serif;
+        }
+
+        .commitment-card {
+            width: 100%;
+            max-width: 440px;
+            background-color: #ffffff;
+            border: 1.5px solid #e4e4e4;
+            border-radius: 12px;
+            color: #222222;
+            overflow: hidden;
+        }
+
+        /* แถบโลโก้/แบนเนอร์จริงด้านบนของการ์ด */
+        .cc-banner {
+            background-color: #ffffff;
+            padding: 12px 18px;
+            text-align: center;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .cc-banner img {
+            width: 200px;
+            height: 82px;
+            max-width: 100%;
+            object-fit: cover;
+            object-position: center;
+            display: block;
+        }
+
+        .cc-header {
+            background: linear-gradient(135deg, #E60012 0%, #b3000e 100%);
+            color: #ffffff;
+            padding: 20px 22px;
+            text-align: center;
+        }
+
+        .cc-brand-row {
+            font-size: 9.5px;
+            font-weight: 500;
+            opacity: 0.92;
+            margin-bottom: 5px;
+            line-height: 1.4;
+            letter-spacing: 0.6px;
+        }
+
+        .cc-title {
+            font-size: 24px;
+            font-weight: 700;
+            line-height: 1.3;
+            margin: 0 0 4px 0;
+        }
+
+        .cc-subtitle {
+            font-size: 13.5px;
+            font-weight: 300;
+            opacity: 0.92;
+            margin: 0;
+            line-height: 1.45;
+        }
+
+        .cc-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 12px;
+            background: #fdf6f6;
+            padding: 13px 22px;
+            border-bottom: 1px solid #f0dede;
+        }
+
+        .cc-meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .cc-meta-item.right {
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .cc-meta-label {
+            font-size: 10px;
+            color: #888;
+            text-transform: uppercase;
+            font-weight: 500;
+        }
+
+        .cc-meta-value {
+            font-size: 14.5px;
+            color: #222;
+            font-weight: 600;
+            line-height: 1.45;
+            overflow-wrap: anywhere;
+        }
+
+        .cc-body {
+            padding: 20px 22px;
+        }
+
+        .cc-item {
+            padding: 14px;
+            background: #fafafa;
+            border: 1px solid #ebebeb;
+            border-left: 4px solid var(--mitsu-red);
+            border-radius: 0 6px 6px 0;
+            margin-bottom: 14px;
+        }
+
+        .cc-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .cc-item-tag {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--mitsu-red);
+            margin-bottom: 2px;
+            line-height: 1.4;
+        }
+
+        .cc-item-q {
+            font-size: 11.5px;
+            color: #777;
+            font-weight: 400;
+            margin-bottom: 6px;
+            line-height: 1.4;
+        }
+
+        .cc-item-val {
+            font-size: 15px;
+            color: #222;
+            font-weight: 400;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            line-height: 1.6;
+        }
+
+        .cc-item-val.topic {
+            font-weight: 600;
+            color: #111;
+        }
+
+        .cc-footer {
+            background: #f5f5f5;
+            border-top: 1px solid #e6e6e6;
+            padding: 12px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 11px;
+            color: #666;
+            font-weight: 400;
+        }
+
+        /* ภาพ PNG ที่สร้างจาก Canvas 2D (ฟอนต์ Kanit แท้ + รูปโลโก้จริง) */
+        .generated-image-box {
+            display: none;
+            width: 100%;
+            max-width: 440px;
+        }
+
+        .generated-image-box.show {
+            display: block;
+        }
+
+        .generated-image-box img {
+            width: 100%;
+            height: auto;
+            display: block;
+            border-radius: 12px;
+            -webkit-touch-callout: default;
+            user-select: auto;
+        }
+
+        /* Navigation Buttons */
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 12px;
+            margin-top: 24px;
+        }
+
+        .btn-prev {
+            background-color: #555555;
             color: white;
-            padding: 15px 24px;
-            font-size: 1.08em;
+            padding: 14px 24px;
+            font-size: 1.02em;
             font-weight: 500;
             font-family: 'Kanit', sans-serif;
             cursor: pointer;
             border: none;
             border-radius: 8px;
-            width: 100%;
-            margin-top: 24px;
-            text-transform: uppercase;
             transition: background-color 0.25s;
         }
 
-        .btn-submit:hover {
-            background-color: #b8000e;
+        .btn-prev:hover {
+            background-color: #333333;
+        }
+
+        .btn-next, .btn-submit {
+            background-color: var(--mitsu-red);
+            color: white;
+            padding: 15px 24px;
+            font-size: 1.05em;
+            font-weight: 500;
+            font-family: 'Kanit', sans-serif;
+            cursor: pointer;
+            border: none;
+            border-radius: 8px;
+            flex: 1;
+            transition: background-color 0.25s;
+        }
+
+        .btn-next:hover, .btn-submit:hover {
+            background-color: var(--mitsu-red-dark);
+        }
+
+        .btn-submit:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
+
+        .hidden {
+            display: none !important;
         }
 
         .swal2-popup {
@@ -399,12 +713,25 @@
             body {
                 padding: 10px;
             }
+            body.result-only {
+                padding: 12px;
+            }
             .container {
-                padding: 20px 16px;
+                padding: 20px 14px;
                 border-radius: 8px;
+            }
+            .container.result-only {
+                padding: 0;
             }
             .header-brand .subtitle {
                 font-size: 1.25em;
+            }
+            .step-indicator {
+                gap: 8px;
+            }
+            .step-badge {
+                font-size: 0.78em;
+                padding: 6px 12px;
             }
             .grid-2, .pill-grid {
                 grid-template-columns: 1fr;
@@ -442,265 +769,442 @@
             .rating-text {
                 font-size: 0.82em;
             }
+            .journey-card {
+                padding: 14px;
+            }
+            .cc-banner {
+                padding: 10px 14px;
+            }
+            .cc-header {
+                padding: 18px 16px;
+            }
+            .cc-title {
+                font-size: 21px;
+            }
+            .cc-meta {
+                padding: 12px 18px;
+            }
+            .cc-body {
+                padding: 16px;
+            }
+            .cc-footer {
+                padding: 10px 16px;
+                font-size: 10.5px;
+            }
+            .btn-group {
+                flex-direction: column-reverse;
+            }
+            .btn-prev, .btn-next, .btn-submit {
+                width: 100%;
+            }
         }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <!-- Banner -->
+<div class="container" id="mainContainer">
+    <!-- Banner (ต้นฉบับรูปโลโก้/แบนเนอร์ที่ใช้ทั้งหน้าฟอร์มและบนการ์ดจบ) -->
     <div class="banner-container">
-        <img src="https://i.postimg.cc/pLvwQcyb/Screenshot-2026-09-25-105253.png" alt="4C Building Blocks Banner">
+        <img id="mainBannerImg" src="https://i.postimg.cc/pLvwQcyb/Screenshot-2026-09-25-105253.png" alt="4C Building Blocks Banner">
     </div>
 
-    <!-- Header -->
+    <!-- Header (ซ่อนอัตโนมัติหลัง Submit) -->
     <div class="header-brand">
-        <div class="subtitle">4C Application Check-in #2</div>
+        <div class="subtitle">4C Application Assignment #2</div>
         <div class="sub-desc">Team &amp; Stakeholder Adaptation | 4C Building Blocks Leadership Program</div>
     </div>
 
-    <div class="instructions">
-        <strong>Assignment 2:</strong> โปรดใส่เรื่องราว 1 เรื่องที่คุณได้นำแนวคิด 4C มาปรับใช้ในการทำงานร่วมกับทีมหรือผู้เกี่ยวข้อง โดยเลือกเครื่องมือที่ใช้จริงและสรุปผลลัพธ์ที่เกิดขึ้นสั้นๆ<br>
-        (สามารถกดปุ่ม <strong>"ทบทวนเนื้อหา"</strong> เพื่อทบทวนแต่ละหัวข้อได้)
+    <!-- Step Indicator (ซ่อนอัตโนมัติหลัง Submit) -->
+    <div class="step-indicator">
+        <div class="step-badge active" id="badge1">1. Adaptation Story</div>
+        <div class="step-badge" id="badge2">2. The Way Forward</div>
     </div>
 
-    <form id="assignment2Form">
-        <!-- Section 1: Personal Info -->
-        <h2>1. Participant Information</h2>
-        <div class="grid-2">
+    <form id="assignment2Form" novalidate>
+        <!-- ================= STEP 1: ADAPTATION STORY ================= -->
+        <div class="form-step active" id="step1">
+            <div class="instructions">
+                <strong>Assignment 2:</strong> โปรดใส่เรื่องราว 1 เรื่องที่คุณได้นำแนวคิด 4C มาปรับใช้ในการทำงานร่วมกับทีมหรือผู้เกี่ยวข้อง โดยเลือกเครื่องมือที่ใช้จริงและสรุปผลลัพธ์ที่เกิดขึ้นสั้นๆ<br>
+                (สามารถกดปุ่ม <strong>"ดูสรุป"</strong> เพื่อทบทวนแต่ละหัวข้อได้)
+            </div>
+
+            <!-- Section 1: Personal Info -->
+            <h2>1. ข้อมูลผู้ส่งงาน (Participant Information)</h2>
+            <div class="grid-2">
+                <div class="form-group">
+                    <label class="field-label" for="fullname">Name - Surname (English Only) *</label>
+                    <input type="text" id="fullname" name="fullname" placeholder="e.g., John Doe" required>
+                </div>
+                <div class="form-group">
+                    <label class="field-label" for="email">Email Address *</label>
+                    <input type="email" id="email" name="email" placeholder="e.g., john.doe@mcgc.com" required>
+                </div>
+            </div>
+
+            <!-- Section 2: Stakeholder & 4C Models -->
+            <h2>2. บริบทและแนวคิดที่นำไปประยุกต์ใช้ (Context &amp; 4C Models)</h2>
+
             <div class="form-group">
-                <label class="field-label" for="fullname">Name - Surname (English Only) *</label>
-                <input type="text" id="fullname" name="fullname" placeholder="e.g., John Doe" required>
+                <label class="field-label">คุณได้ปรับตัว (Adapt) เพื่อทำงานร่วมกับกลุ่มใดเป็นหลักในเหตุการณ์นี้? (เลือก 1 ข้อ) *</label>
+                <div class="pill-grid">
+                    <label class="pill-option">
+                        <input type="radio" name="stakeholder" value="Team / ลูกน้องในสังกัด">
+                        <span class="pill-label">Team / ลูกน้องในสังกัด</span>
+                    </label>
+                    <label class="pill-option">
+                        <input type="radio" name="stakeholder" value="Cross-functional / เพื่อนร่วมงานข้ามแผนก">
+                        <span class="pill-label">Cross-functional / เพื่อนร่วมงานข้ามแผนก</span>
+                    </label>
+                    <label class="pill-option">
+                        <input type="radio" name="stakeholder" value="Management / หัวหน้างาน-ผู้บริหาร">
+                        <span class="pill-label">Management / หัวหน้างาน-ผู้บริหาร</span>
+                    </label>
+                    <label class="pill-option">
+                        <input type="radio" name="stakeholder" value="External / ลูกค้า-คู่ค้าภายนอก">
+                        <span class="pill-label">External / ลูกค้า-คู่ค้าภายนอก</span>
+                    </label>
+                </div>
             </div>
+
             <div class="form-group">
-                <label class="field-label" for="email">Email Address *</label>
-                <input type="email" id="email" name="email" placeholder="e.g., john.doe@xxxxxxx.com" required>
+                <label class="field-label">แนวคิดหรือเครื่องมือ 4C ที่นำมาใช้จริง (เลือกได้มากกว่า 1 ข้อ) *</label>
+                <div class="model-list">
+
+                    <!-- Model 1: DISC -->
+                    <div class="model-card">
+                        <div class="model-header">
+                            <label class="model-select-area">
+                                <input type="checkbox" name="models" value="DISC Communication" onchange="toggleSelect(this)">
+                                <span class="model-check">✓</span>
+                                <span class="model-title">DISC Communication Style</span>
+                            </label>
+                            <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                                ดูสรุป <span class="arrow">▼</span>
+                            </button>
+                        </div>
+                        <div class="model-body">
+                            ปรับวิธีการสื่อสารให้สอดคล้องกับสไตล์พฤติกรรมของอีกฝ่าย:
+                            <ul>
+                                <li><strong>D (Dominance):</strong> มุ่งผลลัพธ์ ตัดสินใจเร็ว — ควรสื่อสารกระชับ เปิดด้วยประเด็นหลัก ผลลัพธ์ และ Decision ที่ต้องการ</li>
+                                <li><strong>I (Influence):</strong> ชอบความสัมพันธ์ แรงบันดาลใจ — ควรเปิดโอกาสให้แลกเปลี่ยนไอเดีย เน้นภาพรวมและพลังบวก</li>
+                                <li><strong>S (Steadiness):</strong> รักความมั่นคง เป็นขั้นตอน — ควรสื่อสารอย่างใจเย็น ชัดเจน ให้เวลาปรับตัว และรับฟังความกังวล</li>
+                                <li><strong>C (Conscientiousness):</strong> เน้นความถูกต้อง ตรรกะ — ควรเตรียมข้อมูล หลักฐาน เหตุผล และรายละเอียดที่ตรวจสอบได้</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Model 2: PLUS -->
+                    <div class="model-card">
+                        <div class="model-header">
+                            <label class="model-select-area">
+                                <input type="checkbox" name="models" value="PLUS Model" onchange="toggleSelect(this)">
+                                <span class="model-check">✓</span>
+                                <span class="model-title">PLUS Model (Collaboration)</span>
+                            </label>
+                            <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                                ดูสรุป <span class="arrow">▼</span>
+                            </button>
+                        </div>
+                        <div class="model-body">
+                            เครื่องมือสร้างความร่วมมือเมื่อเกิดความเห็นต่างหรือทำงานข้ามแผนก:
+                            <ul>
+                                <li><strong>P – Purpose:</strong> ดึงทุกฝ่ายกลับมาเห็นเป้าหมายร่วม (Shared Purpose) ก่อนถกเถียงวิธีทำ</li>
+                                <li><strong>L – Listen:</strong> รับฟังมุมมอง ข้อจำกัด และความต้องการของอีกฝ่ายอย่างแท้จริง</li>
+                                <li><strong>U – Understanding:</strong> ตรวจสอบความเข้าใจให้ตรงกัน (Shared Meaning) ลดการตีความคลาดเคลื่อน</li>
+                                <li><strong>S – Synergy:</strong> นำความแตกต่างมา Co-create ทางเลือกใหม่ที่ดีกว่าแนวทางเดิมของแต่ละฝ่าย</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Model 3: FOUR x FLEX -->
+                    <div class="model-card">
+                        <div class="model-header">
+                            <label class="model-select-area">
+                                <input type="checkbox" name="models" value="FOUR x FLEX" onchange="toggleSelect(this)">
+                                <span class="model-check">✓</span>
+                                <span class="model-title">FOUR × FLEX (Readiness &amp; Leadership)</span>
+                            </label>
+                            <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                                ดูสรุป <span class="arrow">▼</span>
+                            </button>
+                        </div>
+                        <div class="model-body">
+                            ประเมินความพร้อมของทีมงาน <strong>แยกตามราย Task</strong> แล้วปรับสไตล์การนำให้เหมาะสม:
+                            <ul>
+                                <li><strong>Fresh Starter → Framing:</strong> ทักษะใหม่แต่ใจพร้อม — ให้ Direction และกรอบการทำงานที่ชัดเจน</li>
+                                <li><strong>Onward Learner → Leading:</strong> เริ่มทำได้บ้างแต่เริ่มสับสน/มั่นใจลด — ให้ทั้ง Direction และ Support</li>
+                                <li><strong>Unsteady Performer → Encouraging:</strong> มีทักษะดีแต่ขาดความมั่นใจ/Ownership — ลดการสั่ง เพิ่มการตั้งคำถามและกำลังใจ</li>
+                                <li><strong>Reliable Contributor → Xcellerating:</strong> เก่งและมั่นใจสูง — มอบ Autonomy ให้ตัดสินใจและต่อยอดเอง</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Model 4: Systemic & Creative -->
+                    <div class="model-card">
+                        <div class="model-header">
+                            <label class="model-select-area">
+                                <input type="checkbox" name="models" value="Systemic & Creative Thinking" onchange="toggleSelect(this)">
+                                <span class="model-check">✓</span>
+                                <span class="model-title">Systemic &amp; Creative Thinking</span>
+                            </label>
+                            <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                                ดูสรุป <span class="arrow">▼</span>
+                            </button>
+                        </div>
+                        <div class="model-body">
+                            การแก้ปัญหาเชิงระบบและการสร้างทางเลือกใหม่:
+                            <ul>
+                                <li><strong>Holistic Thinking:</strong> มองปัญหาเป็นภาพรวมและองค์ประกอบทั้งหมดของระบบก่อนด่วนสรุปสาเหตุ</li>
+                                <li><strong>Network Thinking:</strong> วิเคราะห์ความเชื่อมโยงว่าตัวแปรหรือแผนกต่างๆ ส่งผลกระทบต่อกันอย่างไร</li>
+                                <li><strong>Lateral Thinking:</strong> ก้าวออกจากวิธีเดิม ยืมแนวคิดใหม่มาประยุกต์ และปลดล็อกอุปสรรคเชิงระบบ (Systemic Snag)</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                    <!-- Model 5: Mind OS & Inclusion -->
+                    <div class="model-card">
+                        <div class="model-header">
+                            <label class="model-select-area">
+                                <input type="checkbox" name="models" value="Mind OS & Inclusion/Transparency" onchange="toggleSelect(this)">
+                                <span class="model-check">✓</span>
+                                <span class="model-title">Mind OS, Transparency &amp; Inclusion</span>
+                            </label>
+                            <button type="button" class="btn-expand" onclick="toggleExpand(this)">
+                                ดูสรุป <span class="arrow">▼</span>
+                            </button>
+                        </div>
+                        <div class="model-body">
+                            การสร้างวัฒนธรรมทีมที่พร้อมปรับตัวและเชื่อใจกัน:
+                            <ul>
+                                <li><strong>Upgrade Mind OS:</strong> สร้างโอกาสให้ทีมทดลองและเห็นความสำเร็จเล็กๆ เพื่อเปลี่ยนความเชื่อว่า "พัฒนาได้"</li>
+                                <li><strong>Transparency:</strong> สื่อสารสถานการณ์จริงอย่างตรงไปตรงมา พร้อมเปิดให้ทีมมีส่วนร่วมแก้ปัญหา</li>
+                                <li><strong>Inclusion:</strong> เปิดพื้นที่ให้มุมมองที่แตกต่างได้รับการรับฟังและพิจารณาอย่างเท่าเทียม</li>
+                            </ul>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- Section 3: Action & Result -->
+            <h2>3. การลงมือทำและผลลัพธ์ที่เกิดขึ้นจริง (Action &amp; Real Result)</h2>
+
+            <div class="form-group">
+                <label class="field-label" for="before_adapt">Before → Adapt: เดิมติดขัดเรื่องอะไร และคุณปรับเปลี่ยนวิธีสื่อสารหรือการทำงานอย่างไร? *</label>
+                <textarea id="before_adapt" name="before_adapt" placeholder="ระบุสถานการณ์เดิม และสิ่งที่คุณปรับเปลี่ยนในการพูดหรือลงมือทำจริง..."></textarea>
+            </div>
+
+            <div class="form-group">
+                <label class="field-label" for="real_result">Real Result: ปฏิกิริยาของอีกฝ่าย หรือผลลัพธ์ของงานเปลี่ยนไปอย่างไร? *</label>
+                <textarea id="real_result" name="real_result" placeholder="ระบุผลลัพธ์ที่สังเกตได้จริง เช่น การตัดสินใจเร็วขึ้น ความขัดแย้งลดลง หรือทีมมี Ownership มากขึ้น..."></textarea>
+            </div>
+
+            <!-- Section 4: Impact Rating -->
+            <h2>4. ประเมินระดับผลลัพธ์ (Impact Self-Assessment)</h2>
+            <div class="form-group">
+                <label class="field-label">ระดับ Impact ที่เกิดขึ้นจากการ Adapt ในครั้งนี้ *</label>
+                <div class="rating-group">
+                    <label class="rating-item">
+                        <input type="radio" name="impact_rating" value="1 - Minimal Impact">
+                        <span class="rating-label">
+                            <span class="rating-num">1</span>
+                            <span class="rating-meta">
+                                <span class="rating-title">Minimal Impact</span>
+                                <span class="rating-text">ยังไม่เห็นผลกระทบเชิงบวกต่อเนื้องาน</span>
+                            </span>
+                        </span>
+                    </label>
+                    <label class="rating-item">
+                        <input type="radio" name="impact_rating" value="2 - Emerging Impact">
+                        <span class="rating-label">
+                            <span class="rating-num">2</span>
+                            <span class="rating-meta">
+                                <span class="rating-title">Emerging Impact</span>
+                                <span class="rating-text">เริ่มเห็นการตอบรับที่ดีขึ้นในระดับบุคคล</span>
+                            </span>
+                        </span>
+                    </label>
+                    <label class="rating-item">
+                        <input type="radio" name="impact_rating" value="3 - Moderate Impact">
+                        <span class="rating-label">
+                            <span class="rating-num">3</span>
+                            <span class="rating-meta">
+                                <span class="rating-title">Moderate Impact</span>
+                                <span class="rating-text">ช่วยให้งานราบรื่นและลดแรงเสียดทานได้</span>
+                            </span>
+                        </span>
+                    </label>
+                    <label class="rating-item">
+                        <input type="radio" name="impact_rating" value="4 - High Impact">
+                        <span class="rating-label">
+                            <span class="rating-num">4</span>
+                            <span class="rating-meta">
+                                <span class="rating-title">High Impact</span>
+                                <span class="rating-text">สร้างผลลัพธ์ชัดเจนต่อทีมและเป้าหมาย</span>
+                            </span>
+                        </span>
+                    </label>
+                    <label class="rating-item">
+                        <input type="radio" name="impact_rating" value="5 - Transformational">
+                        <span class="rating-label">
+                            <span class="rating-num">5</span>
+                            <span class="rating-meta">
+                                <span class="rating-title">Transformational</span>
+                                <span class="rating-text">ยกระดับผลลัพธ์อย่างก้าวกระโดดและยั่งยืน</span>
+                            </span>
+                        </span>
+                    </label>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn-next" onclick="goToStep(2)">ถัดไป: The Way Forward 2027 &raquo;</button>
             </div>
         </div>
 
-        <!-- Section 2: Stakeholder & 4C Models -->
-        <h2>2. บริบทและแนวคิดที่นำไปประยุกต์ใช้ (Context &amp; 4C Models)</h2>
+        <!-- ================= STEP 2: THE WAY FORWARD 2027 ================= -->
+        <div class="form-step" id="step2">
+            <div class="instructions">
+                <strong>Part 2 — The Way Forward 2027:</strong> มากำหนดทิศทางการพัฒนาตนเองในปี 2027 โดยนำสิ่งที่ได้เรียนรู้และค้นพบจากกิจกรรม 4C มาเป็นจุดตั้งต้นในการทบทวนตัวเองว่า เราอยากพัฒนาอะไร อยากเปลี่ยนแปลงอะไร และอยากยกระดับตัวเองในด้านใด<br><br>
+                ลองเลือกประเด็นที่สำคัญและมีความหมายต่อตัวเอง แล้วกำหนดเป็นเป้าหมายการพัฒนาที่ชัดเจนและสามารถนำไปลงมือทำได้จริงในปี 2027
+            </div>
 
-        <div class="form-group">
-            <label class="field-label">คุณได้ปรับตัว (Adapt) เพื่อทำงานร่วมกับกลุ่มใดเป็นหลักในเหตุการณ์นี้? (เลือก 1 ข้อ) *</label>
-            <div class="pill-grid">
-                <label class="pill-option">
-                    <input type="radio" name="stakeholder" value="Team / ลูกน้องในสังกัด">
-                    <span class="pill-label">Team / ลูกน้องในสังกัด</span>
-                </label>
-                <label class="pill-option">
-                    <input type="radio" name="stakeholder" value="Cross-functional / เพื่อนร่วมงานข้ามแผนก">
-                    <span class="pill-label">Cross-functional / เพื่อนร่วมงานข้ามแผนก</span>
-                </label>
-                <label class="pill-option">
-                    <input type="radio" name="stakeholder" value="Management / หัวหน้างาน-ผู้บริหาร">
-                    <span class="pill-label">Management / หัวหน้างาน-ผู้บริหาร</span>
-                </label>
-                <label class="pill-option">
-                    <input type="radio" name="stakeholder" value="External / ลูกค้า-คู่ค้าภายนอก">
-                    <span class="pill-label">External / ลูกค้า-คู่ค้าภายนอก</span>
-                </label>
+            <h2>Your Personal Development Journey</h2>
+            <p class="section-subtitle">นำสิ่งที่ได้เรียนรู้จากกิจกรรม 4C มาออกแบบเป้าหมายการพัฒนาตนเอง ผ่าน 3 ขั้นตอนง่าย ๆ</p>
+
+            <!-- Step 1: CHOOSE -->
+            <div class="journey-card">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="field-label" for="goal_topic">1. CHOOSE — What will I develop? *</label>
+                    <div class="field-subdesc">เลือกหัวข้อหรือประเด็นที่ได้เรียนรู้จากกิจกรรม 4C ที่คุณเห็นว่าสำคัญและอยากนำมาต่อยอดในการพัฒนาตนเอง</div>
+                    <select id="goal_topic" name="goal_topic">
+                        <option value="">-- โปรดเลือกหัวข้อตั้งต้นจาก 4C --</option>
+                        <option value="DISC Communication Style">DISC Communication Style (การปรับสไตล์การสื่อสาร)</option>
+                        <option value="PLUS Model & Cross-functional Collaboration">PLUS Model &amp; Collaboration (การทำงานร่วมกันและสร้าง Synergy)</option>
+                        <option value="FOUR x FLEX (Managing Managers & Coaching)">FOUR × FLEX (การโค้ชและบริหารทีมตามระดับความพร้อม)</option>
+                        <option value="Systemic & Creative Thinking">Systemic &amp; Creative Thinking (การแก้ปัญหาเชิงระบบและคิดนอกกรอบ)</option>
+                        <option value="Mind OS, Transparency & Inclusion">Mind OS, Transparency &amp; Inclusion (การสร้างวัฒนธรรมทีมและการเปลี่ยนแปลง)</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Step 2: CHANGE -->
+            <div class="journey-card">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="field-label" for="goal_what">2. CHANGE — What (Behavior) will I do differently? *</label>
+                    <div class="field-subdesc">ระบุสิ่งที่คุณอยากลงมือทำ พร้อมกำหนดว่าคุณจะปรับเปลี่ยนพฤติกรรมของตัวเองอย่างไร เพื่อให้เกิดการเปลี่ยนแปลงที่เป็นรูปธรรม</div>
+                    <textarea id="goal_what" name="goal_what" placeholder="ระบุพฤติกรรมที่คุณจะปรับเปลี่ยน หรือสิ่งที่จะลงมือทำอย่างต่อเนื่อง..."></textarea>
+                </div>
+            </div>
+
+            <!-- Step 3: CREATE IMPACT -->
+            <div class="journey-card">
+                <div class="form-group" style="margin-bottom: 0;">
+                    <label class="field-label" for="goal_impact">3. CREATE IMPACT — What impact will I make? *</label>
+                    <div class="field-subdesc">กำหนดว่าการเปลี่ยนแปลงพฤติกรรมของคุณจะสร้างผลลัพธ์หรือคุณค่าเชิงบวกให้กับทีมและองค์กรอย่างไร</div>
+                    <textarea id="goal_impact" name="goal_impact" placeholder="เช่น ลดความขัดแย้งข้ามแผนก, ทีมมี Ownership มากขึ้น, เพิ่มประสิทธิภาพหรือคุณค่าให้องค์กร..."></textarea>
+                </div>
+            </div>
+
+            <div class="btn-group">
+                <button type="button" class="btn-prev" onclick="goToStep(1)">&laquo; ย้อนกลับ</button>
+                <button type="submit" class="btn-submit" id="submitBtn">Submit</button>
             </div>
         </div>
-
-        <div class="form-group">
-            <label class="field-label">แนวคิดหรือเครื่องมือ 4C ที่นำมาใช้จริง (เลือกได้มากกว่า 1 ข้อ) *</label>
-            <div class="model-list">
-
-                <!-- Model 1: DISC -->
-                <div class="model-card">
-                    <div class="model-header">
-                        <label class="model-select-area">
-                            <input type="checkbox" name="models" value="DISC Communication" onchange="toggleSelect(this)">
-                            <span class="model-check">✓</span>
-                            <span class="model-title">DISC Communication Style</span>
-                        </label>
-                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
-                            ทบทวนเนื้อหา <span class="arrow">▼</span>
-                        </button>
-                    </div>
-                    <div class="model-body">
-                        ปรับวิธีการสื่อสารให้สอดคล้องกับสไตล์พฤติกรรมของอีกฝ่าย:
-                        <ul>
-                            <li><strong>D (Dominance):</strong> มุ่งผลลัพธ์ ตัดสินใจเร็ว — ควรสื่อสารกระชับ เปิดด้วยประเด็นหลัก ผลลัพธ์ และ Decision ที่ต้องการ</li>
-                            <li><strong>I (Influence):</strong> ชอบความสัมพันธ์ แรงบันดาลใจ — ควรเปิดโอกาสให้แลกเปลี่ยนไอเดีย เน้นภาพรวมและพลังบวก</li>
-                            <li><strong>S (Steadiness):</strong> รักความมั่นคง เป็นขั้นตอน — ควรสื่อสารอย่างใจเย็น ชัดเจน ให้เวลาปรับตัว และรับฟังความกังวล</li>
-                            <li><strong>C (Conscientiousness):</strong> เน้นความถูกต้อง ตรรกะ — ควรเตรียมข้อมูล หลักฐาน เหตุผล และรายละเอียดที่ตรวจสอบได้</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Model 2: PLUS -->
-                <div class="model-card">
-                    <div class="model-header">
-                        <label class="model-select-area">
-                            <input type="checkbox" name="models" value="PLUS Model" onchange="toggleSelect(this)">
-                            <span class="model-check">✓</span>
-                            <span class="model-title">PLUS Model (Collaboration)</span>
-                        </label>
-                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
-                            ทบทวนเนื้อหา <span class="arrow">▼</span>
-                        </button>
-                    </div>
-                    <div class="model-body">
-                        เครื่องมือสร้างความร่วมมือเมื่อเกิดความเห็นต่างหรือทำงานข้ามแผนก:
-                        <ul>
-                            <li><strong>P – Purpose:</strong> ดึงทุกฝ่ายกลับมาเห็นเป้าหมายร่วม (Shared Purpose) ก่อนถกเถียงวิธีทำ</li>
-                            <li><strong>L – Listen:</strong> รับฟังมุมมอง ข้อจำกัด และความต้องการของอีกฝ่ายอย่างแท้จริง</li>
-                            <li><strong>U – Understanding:</strong> ตรวจสอบความเข้าใจให้ตรงกัน (Shared Meaning) ลดการตีความคลาดเคลื่อน</li>
-                            <li><strong>S – Synergy:</strong> นำความแตกต่างมา Co-create ทางเลือกใหม่ที่ดีกว่าแนวทางเดิมของแต่ละฝ่าย</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Model 3: FOUR x FLEX -->
-                <div class="model-card">
-                    <div class="model-header">
-                        <label class="model-select-area">
-                            <input type="checkbox" name="models" value="FOUR x FLEX" onchange="toggleSelect(this)">
-                            <span class="model-check">✓</span>
-                            <span class="model-title">FOUR × FLEX (Readiness &amp; Leadership)</span>
-                        </label>
-                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
-                            ทบทวนเนื้อหา <span class="arrow">▼</span>
-                        </button>
-                    </div>
-                    <div class="model-body">
-                        ประเมินความพร้อมของทีมงาน <strong>แยกตามราย Task</strong> แล้วปรับสไตล์การนำให้เหมาะสม:
-                        <ul>
-                            <li><strong>Fresh Starter → Framing:</strong> ทักษะใหม่แต่ใจพร้อม — ให้ Direction และกรอบการทำงานที่ชัดเจน</li>
-                            <li><strong>Onward Learner → Leading:</strong> เริ่มทำได้บ้างแต่เริ่มสับสน/มั่นใจลด — ให้ทั้ง Direction และ Support</li>
-                            <li><strong>Unsteady Performer → Encouraging:</strong> มีทักษะดีแต่ขาดความมั่นใจ/Ownership — ลดการสั่ง เพิ่มการตั้งคำถามและกำลังใจ</li>
-                            <li><strong>Reliable Contributor → Xcellerating:</strong> เก่งและมั่นใจสูง — มอบ Autonomy ให้ตัดสินใจและต่อยอดเอง</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Model 4: Systemic & Creative -->
-                <div class="model-card">
-                    <div class="model-header">
-                        <label class="model-select-area">
-                            <input type="checkbox" name="models" value="Systemic & Creative Thinking" onchange="toggleSelect(this)">
-                            <span class="model-check">✓</span>
-                            <span class="model-title">Systemic &amp; Creative Thinking</span>
-                        </label>
-                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
-                            ทบทวนเนื้อหา <span class="arrow">▼</span>
-                        </button>
-                    </div>
-                    <div class="model-body">
-                        การแก้ปัญหาเชิงระบบและการสร้างทางเลือกใหม่:
-                        <ul>
-                            <li><strong>Holistic Thinking:</strong> มองปัญหาเป็นภาพรวมและองค์ประกอบทั้งหมดของระบบก่อนด่วนสรุปสาเหตุ</li>
-                            <li><strong>Network Thinking:</strong> วิเคราะห์ความเชื่อมโยงว่าตัวแปรหรือแผนกต่างๆ ส่งผลกระทบต่อกันอย่างไร</li>
-                            <li><strong>Lateral Thinking:</strong> ก้าวออกจากวิธีเดิม ยืมแนวคิดใหม่มาประยุกต์ และปลดล็อกอุปสรรคเชิงระบบ (Systemic Snag)</li>
-                        </ul>
-                    </div>
-                </div>
-
-                <!-- Model 5: Mind OS & Inclusion -->
-                <div class="model-card">
-                    <div class="model-header">
-                        <label class="model-select-area">
-                            <input type="checkbox" name="models" value="Mind OS & Inclusion/Transparency" onchange="toggleSelect(this)">
-                            <span class="model-check">✓</span>
-                            <span class="model-title">Mind OS, Transparency &amp; Inclusion</span>
-                        </label>
-                        <button type="button" class="btn-expand" onclick="toggleExpand(this)">
-                            ทบทวนเนื้อหา <span class="arrow">▼</span>
-                        </button>
-                    </div>
-                    <div class="model-body">
-                        การสร้างวัฒนธรรมทีมที่พร้อมปรับตัวและเชื่อใจกัน:
-                        <ul>
-                            <li><strong>Upgrade Mind OS:</strong> สร้างโอกาสให้ทีมทดลองและเห็นความสำเร็จเล็กๆ เพื่อเปลี่ยนความเชื่อว่า "พัฒนาได้"</li>
-                            <li><strong>Transparency:</strong> สื่อสารสถานการณ์จริงอย่างตรงไปตรงมา พร้อมเปิดให้ทีมมีส่วนร่วมแก้ปัญหา</li>
-                            <li><strong>Inclusion:</strong> เปิดพื้นที่ให้มุมมองที่แตกต่างได้รับการรับฟังและพิจารณาอย่างเท่าเทียม</li>
-                        </ul>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-        <!-- Section 3: Action & Result -->
-        <h2>3. การลงมือทำและผลลัพธ์ที่เกิดขึ้นจริง (Action &amp; Real Result)</h2>
-
-        <div class="form-group">
-            <label class="field-label" for="before_adapt">Before → Adapt: เดิมติดขัดเรื่องอะไร และคุณปรับเปลี่ยนวิธีสื่อสารหรือการทำงานอย่างไร? *</label>
-            <textarea id="before_adapt" name="before_adapt" placeholder="ระบุสถานการณ์เดิม และสิ่งที่คุณปรับเปลี่ยนในการพูดหรือลงมือทำจริง..." required></textarea>
-        </div>
-
-        <div class="form-group">
-            <label class="field-label" for="real_result">Real Result: ปฏิกิริยาของอีกฝ่าย หรือผลลัพธ์ของงานเปลี่ยนไปอย่างไร? *</label>
-            <textarea id="real_result" name="real_result" placeholder="ระบุผลลัพธ์ที่สังเกตได้จริง เช่น การตัดสินใจเร็วขึ้น ความขัดแย้งลดลง หรือทีมมี Ownership มากขึ้น..." required></textarea>
-        </div>
-
-        <!-- Section 4: Impact Rating -->
-        <h2>4. ประเมินระดับผลลัพธ์ (Impact Self-Assessment)</h2>
-        <div class="form-group">
-            <label class="field-label">ระดับ Impact ที่เกิดขึ้นจากการ Adapt ในครั้งนี้ *</label>
-            <div class="rating-group">
-                <label class="rating-item">
-                    <input type="radio" name="impact_rating" value="1 - Minimal Impact">
-                    <span class="rating-label">
-                        <span class="rating-num">1</span>
-                        <span class="rating-meta">
-                            <span class="rating-title">Minimal Impact</span>
-                            <span class="rating-text">ยังไม่เห็นผลกระทบเชิงบวกต่อเนื้องาน</span>
-                        </span>
-                    </span>
-                </label>
-                <label class="rating-item">
-                    <input type="radio" name="impact_rating" value="2 - Emerging Impact">
-                    <span class="rating-label">
-                        <span class="rating-num">2</span>
-                        <span class="rating-meta">
-                            <span class="rating-title">Emerging Impact</span>
-                            <span class="rating-text">เริ่มเห็นการตอบรับที่ดีขึ้นในระดับบุคคล</span>
-                        </span>
-                    </span>
-                </label>
-                <label class="rating-item">
-                    <input type="radio" name="impact_rating" value="3 - Moderate Impact">
-                    <span class="rating-label">
-                        <span class="rating-num">3</span>
-                        <span class="rating-meta">
-                            <span class="rating-title">Moderate Impact</span>
-                            <span class="rating-text">ช่วยให้งานราบรื่นและลดแรงเสียดทานได้</span>
-                        </span>
-                    </span>
-                </label>
-                <label class="rating-item">
-                    <input type="radio" name="impact_rating" value="4 - High Impact">
-                    <span class="rating-label">
-                        <span class="rating-num">4</span>
-                        <span class="rating-meta">
-                            <span class="rating-title">High Impact</span>
-                            <span class="rating-text">สร้างผลลัพธ์ชัดเจนต่อทีมและเป้าหมาย</span>
-                        </span>
-                    </span>
-                </label>
-                <label class="rating-item">
-                    <input type="radio" name="impact_rating" value="5 - Transformational">
-                    <span class="rating-label">
-                        <span class="rating-num">5</span>
-                        <span class="rating-meta">
-                            <span class="rating-title">Transformational</span>
-                            <span class="rating-text">ยกระดับผลลัพธ์อย่างก้าวกระโดดและยั่งยืน</span>
-                        </span>
-                    </span>
-                </label>
-            </div>
-        </div>
-
-        <button type="submit" class="btn-submit">Submit Check-in</button>
     </form>
+
+    <!-- ================= POST-SUBMIT VIEW (แสดงเฉพาะการ์ดอย่างเดียว) ================= -->
+    <div class="result-view" id="resultView">
+        <div class="summary-preview-wrap">
+            <!-- การ์ด HTML ต้นฉบับพร้อมโลโก้/แบนเนอร์จริงจากโค้ด -->
+            <div class="commitment-card" id="summaryCardCapture">
+                <div class="cc-banner">
+                    <img id="cardBannerImg" src="data:image/webp;base64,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" alt="Mitsubishi Chemical Group">
+                </div>
+                <div class="cc-header">
+                    <div class="cc-brand-row">MITSUBISHI CHEMICAL • 4C BUILDING BLOCKS</div>
+                    <div class="cc-title">THE WAY FORWARD 2027</div>
+                    <p class="cc-subtitle">Your Personal Development Journey</p>
+                </div>
+                <div class="cc-meta">
+                    <div class="cc-meta-item">
+                        <span class="cc-meta-label">Name</span>
+                        <span class="cc-meta-value" id="cardName">-</span>
+                    </div>
+                    <div class="cc-meta-item right">
+                        <span class="cc-meta-label">Date</span>
+                        <span class="cc-meta-value" id="cardDate">-</span>
+                    </div>
+                </div>
+                <div class="cc-body">
+                    <div class="cc-item">
+                        <div class="cc-item-tag">1. CHOOSE</div>
+                        <div class="cc-item-q">What will I develop?</div>
+                        <div class="cc-item-val topic" id="cardChoose">-</div>
+                    </div>
+                    <div class="cc-item">
+                        <div class="cc-item-tag">2. CHANGE</div>
+                        <div class="cc-item-q">What will I do differently?</div>
+                        <div class="cc-item-val" id="cardChange">-</div>
+                    </div>
+                    <div class="cc-item">
+                        <div class="cc-item-tag">3. CREATE IMPACT</div>
+                        <div class="cc-item-q">What impact will I make?</div>
+                        <div class="cc-item-val" id="cardImpact">-</div>
+                    </div>
+                </div>
+                <div class="cc-footer">
+                    <span>4C Application Assignment #2</span>
+                    <span>THE WAY FORWARD 2027</span>
+                </div>
+            </div>
+
+            <!-- รูป PNG ที่วาดด้วย Native Canvas 2D (ฟอนต์ Kanit แท้ + รูปโลโก้/แบนเนอร์จริง) -->
+            <div class="generated-image-box" id="generatedImageBox">
+                <img id="generatedCardImg" src="" alt="The Way Forward 2027 Card">
+            </div>
+        </div>
+    </div>
 </div>
 
 <script>
-    // นำ Web App URL ของ Google Apps Script สำหรับ Assignment 2 มาวางตรงนี้
     const scriptURL = 'https://script.google.com/macros/s/AKfycbw3UsJ7STpSwQuelSRQjxsPgAVTwxDoZkzNo2Qtto1g4vM4Rux9zXiSklAyA7ekCMd_/exec';
+
+    // ใช้โลโก้แบบฝังในไฟล์เฉพาะ Report โดยไม่เปลี่ยนแบนเนอร์หน้าคำถาม
+    const bannerSrc = document.getElementById('cardBannerImg').getAttribute('src');
+
+    let currentView = 1;
+    let isSubmitted = false;
+    let cachedFilename = 'The-Way-Forward-2027.png';
+    let cardPayload = {
+        name: '-',
+        date: '-',
+        choose: '-',
+        change: '-',
+        impact: '-'
+    };
+
+    // โหลดฟอนต์ Kanit ทั้งชุดไทยและอังกฤษล่วงหน้าเพื่อให้พร้อมใช้งานตอนสร้างรูป
+    async function ensureKanitLoaded() {
+        if (!document.fonts || !document.fonts.load) return;
+        try {
+            await Promise.allSettled([
+                document.fonts.load('300 16px "Kanit"', 'กขงabc0123'),
+                document.fonts.load('400 16px "Kanit"', 'กขงabc0123'),
+                document.fonts.load('500 16px "Kanit"', 'กขงabc0123'),
+                document.fonts.load('600 16px "Kanit"', 'กขงabc0123'),
+                document.fonts.load('700 24px "Kanit"', 'THE WAY FORWARD 2027 กขง'),
+                document.fonts.load('500 10px "Kanit"', 'MITSUBISHI CHEMICAL • 4C BUILDING BLOCKS')
+            ]);
+            await document.fonts.ready;
+        } catch (err) {
+            console.warn('Font preload skipped:', err);
+        }
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+        ensureKanitLoaded();
+    });
 
     function toggleSelect(checkbox) {
         const card = checkbox.closest('.model-card');
@@ -714,91 +1218,591 @@
     function toggleExpand(button) {
         const card = button.closest('.model-card');
         const isExpanded = card.classList.toggle('expanded');
-        button.innerHTML = isExpanded ? 'ซ่อนสรุป <span class="arrow">▼</span>' : 'ทบทวนเนื้อหา <span class="arrow">▼</span>';
+        button.innerHTML = isExpanded ? 'ซ่อนสรุป <span class="arrow">▼</span>' : 'ดูสรุป <span class="arrow">▼</span>';
     }
 
-    document.getElementById('assignment2Form').addEventListener('submit', function(e) {
-        e.preventDefault();
+    function formatThaiDateGregorian(dateObj) {
+        const months = [
+            'มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+            'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'
+        ];
+        return `${dateObj.getDate()} ${months[dateObj.getMonth()]} ${dateObj.getFullYear()}`;
+    }
 
+    function buildSafeFilename(name) {
+        const cleaned = name.trim().replace(/[^a-zA-Z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+        return cleaned ? `The-Way-Forward-2027-${cleaned}.png` : 'The-Way-Forward-2027.png';
+    }
+
+    function populateSummaryCard() {
+        const fullname = document.getElementById('fullname').value.trim();
+        const dateStr = formatThaiDateGregorian(new Date());
+        const topicSelect = document.getElementById('goal_topic');
+        const topicLabel = topicSelect.options[topicSelect.selectedIndex].text;
+        const goalWhat = document.getElementById('goal_what').value.trim();
+        const goalImpact = document.getElementById('goal_impact').value.trim();
+
+        cardPayload = {
+            name: fullname,
+            date: dateStr,
+            choose: topicLabel,
+            change: goalWhat,
+            impact: goalImpact
+        };
+
+        document.getElementById('cardName').textContent = fullname;
+        document.getElementById('cardDate').textContent = dateStr;
+        document.getElementById('cardChoose').textContent = topicLabel;
+        document.getElementById('cardChange').textContent = goalWhat;
+        document.getElementById('cardImpact').textContent = goalImpact;
+
+        cachedFilename = buildSafeFilename(fullname);
+
+        document.getElementById('summaryCardCapture').classList.remove('hidden');
+        document.getElementById('generatedImageBox').classList.remove('show');
+    }
+
+    function validateStep1() {
         const fullname = document.getElementById('fullname').value.trim();
         const email = document.getElementById('email').value.trim();
         const stakeholder = document.querySelector('input[name="stakeholder"]:checked');
-        const modelsChecked = Array.from(document.querySelectorAll('input[name="models"]:checked')).map(el => el.value);
+        const modelsChecked = document.querySelectorAll('input[name="models"]:checked');
         const beforeAdapt = document.getElementById('before_adapt').value.trim();
         const realResult = document.getElementById('real_result').value.trim();
         const impactRating = document.querySelector('input[name="impact_rating"]:checked');
 
-        if (!/^[a-zA-Z\s]+$/.test(fullname)) {
+        if (!fullname || !/^[a-zA-Z\s]+$/.test(fullname)) {
             Swal.fire({ icon: 'error', title: 'Invalid Name', text: 'กรุณากรอกชื่อ-นามสกุล เป็นภาษาอังกฤษเท่านั้น', confirmButtonColor: '#E60012' });
-            return;
+            return false;
+        }
+        if (!email) {
+            Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณากรอก Email Address', confirmButtonColor: '#E60012' });
+            return false;
         }
         if (!stakeholder) {
             Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณาเลือกกลุ่ม Stakeholder ที่คุณปรับตัวด้วย', confirmButtonColor: '#E60012' });
-            return;
+            return false;
         }
         if (modelsChecked.length === 0) {
             Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณาเลือกแนวคิด 4C ที่นำไปใช้จริงอย่างน้อย 1 ข้อ', confirmButtonColor: '#E60012' });
-            return;
+            return false;
+        }
+        if (!beforeAdapt || !realResult) {
+            Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณากรอกข้อมูล Before → Adapt และ Real Result ให้ครบถ้วน', confirmButtonColor: '#E60012' });
+            return false;
         }
         if (!impactRating) {
             Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณาประเมินระดับ Impact (1-5)', confirmButtonColor: '#E60012' });
-            return;
+            return false;
         }
+        return true;
+    }
+
+    function validateStep2() {
+        const goalTopic = document.getElementById('goal_topic').value;
+        const goalWhat = document.getElementById('goal_what').value.trim();
+        const goalImpact = document.getElementById('goal_impact').value.trim();
+
+        if (!goalTopic) {
+            Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณาเลือกหัวข้อตั้งต้นในข้อ 1. CHOOSE', confirmButtonColor: '#E60012' });
+            return false;
+        }
+        if (!goalWhat || !goalImpact) {
+            Swal.fire({ icon: 'warning', title: 'ข้อมูลยังไม่ครบ', text: 'กรุณากรอกข้อมูลให้ครบทั้งข้อ 2. CHANGE และ 3. CREATE IMPACT', confirmButtonColor: '#E60012' });
+            return false;
+        }
+        return true;
+    }
+
+    function updateStepUI(view) {
+        currentView = view;
+        const isResult = view === 'result';
+
+        document.body.classList.toggle('result-only', isResult);
+        document.getElementById('mainContainer').classList.toggle('result-only', isResult);
+        document.getElementById('step1').classList.toggle('active', view === 1);
+        document.getElementById('step2').classList.toggle('active', view === 2);
+        document.getElementById('resultView').classList.toggle('active', isResult);
+
+        const badge1 = document.getElementById('badge1');
+        const badge2 = document.getElementById('badge2');
+        badge1.classList.remove('active', 'done');
+        badge2.classList.remove('active', 'done');
+
+        if (view === 1) {
+            badge1.classList.add('active');
+        } else if (view === 2) {
+            badge1.classList.add('done');
+            badge2.classList.add('active');
+        }
+
+        window.scrollTo(0, 0);
+    }
+
+    function goToStep(targetStep) {
+        if (currentView === 1 && targetStep === 2) {
+            if (!validateStep1()) return;
+        }
+        updateStepUI(targetStep);
+    }
+
+    function triggerDownload(dataUrl, filename) {
+        const link = document.createElement('a');
+        link.href = dataUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+    }
+
+    // โหลดรูปจริงแบบ CORS เพื่อวาดลง Canvas (ไม่ให้ติดแคช non-CORS จาก <img> บนหน้าฟอร์ม)
+    function tryLoadImage(url, timeoutMs = 6000) {
+        return new Promise(resolve => {
+            const img = new Image();
+            let settled = false;
+            const finish = (val) => {
+                if (!settled) {
+                    settled = true;
+                    clearTimeout(timer);
+                    resolve(val);
+                }
+            };
+            const timer = setTimeout(() => finish(null), timeoutMs);
+            img.crossOrigin = 'anonymous';
+            img.onload = () => finish(img.naturalWidth > 0 ? img : null);
+            img.onerror = () => finish(null);
+            img.src = url;
+        });
+    }
+
+    async function loadBannerForCanvas(src) {
+        if (!src) return null;
+        if (/^https?:\/\//i.test(src)) {
+            const sep = src.includes('?') ? '&' : '?';
+            const withBust = await tryLoadImage(`${src}${sep}cors=1`);
+            if (withBust) return withBust;
+        }
+        return await tryLoadImage(src);
+    }
+
+    // ตัวช่วยวาดสี่เหลี่ยมมุมโค้ง (รองรับทั้งเบราว์เซอร์เก่าและใหม่)
+    function pathRoundRect(ctx, x, y, w, h, rTL, rTR, rBR, rBL) {
+        ctx.beginPath();
+        ctx.moveTo(x + rTL, y);
+        ctx.lineTo(x + w - rTR, y);
+        ctx.quadraticCurveTo(x + w, y, x + w, y + rTR);
+        ctx.lineTo(x + w, y + h - rBR);
+        ctx.quadraticCurveTo(x + w, y + h, x + w - rBR, y + h);
+        ctx.lineTo(x + rBL, y + h);
+        ctx.quadraticCurveTo(x, y + h, x, y + h - rBL);
+        ctx.lineTo(x, y + rTL);
+        ctx.quadraticCurveTo(x, y, x + rTL, y);
+        ctx.closePath();
+    }
+
+    // แยกตัวอักษรโดยไม่ให้สระ/วรรณยุกต์ไทยแยกจากพยัญชนะ
+    function splitGraphemes(str) {
+        if (typeof Intl !== 'undefined' && Intl.Segmenter) {
+            const seg = new Intl.Segmenter('th', { granularity: 'grapheme' });
+            return Array.from(seg.segment(str), s => s.segment);
+        }
+        try {
+            return str.match(/\P{M}\p{M}*/gu) || Array.from(str);
+        } catch (_) {
+            return Array.from(str);
+        }
+    }
+
+    // ตัดบรรทัดภาษาไทยและอังกฤษอัตโนมัติให้พอดีความกว้างกล่อง
+    function wrapTextLines(ctx, text, maxWidth) {
+        const result = [];
+        const paragraphs = String(text || '').replace(/\r\n/g, '\n').split('\n');
+        const wordSegmenter = (typeof Intl !== 'undefined' && Intl.Segmenter)
+            ? new Intl.Segmenter('th', { granularity: 'word' })
+            : null;
+
+        for (const para of paragraphs) {
+            if (para === '') {
+                result.push('');
+                continue;
+            }
+            const tokens = wordSegmenter
+                ? Array.from(wordSegmenter.segment(para), s => s.segment)
+                : para.split(/(\s+)/);
+
+            let line = '';
+            for (const token of tokens) {
+                const candidate = line + token;
+                if (ctx.measureText(candidate).width <= maxWidth) {
+                    line = candidate;
+                } else if (line.trim() === '' && ctx.measureText(token).width > maxWidth) {
+                    for (const ch of splitGraphemes(token)) {
+                        if (ctx.measureText(line + ch).width <= maxWidth) {
+                            line += ch;
+                        } else {
+                            if (line) result.push(line);
+                            line = ch;
+                        }
+                    }
+                } else {
+                    if (line.trim() !== '') {
+                        result.push(line.replace(/\s+$/, ''));
+                    }
+                    const next = token.replace(/^\s+/, '');
+                    if (next === '') {
+                        line = '';
+                    } else if (ctx.measureText(next).width > maxWidth) {
+                        line = '';
+                        for (const ch of splitGraphemes(next)) {
+                            if (ctx.measureText(line + ch).width <= maxWidth) {
+                                line += ch;
+                            } else {
+                                if (line) result.push(line);
+                                line = ch;
+                            }
+                        }
+                    } else {
+                        line = next;
+                    }
+                }
+            }
+            if (line !== '') {
+                result.push(line.replace(/\s+$/, ''));
+            }
+        }
+        return result.length ? result : [''];
+    }
+
+    // สร้างรูป PNG ของการ์ดด้วย Native Canvas 2D (ฟอนต์ Kanit แท้ + รูปโลโก้/แบนเนอร์จริง)
+    async function renderCardToImage() {
+        await ensureKanitLoaded();
+        const bannerImg = await loadBannerForCanvas(bannerSrc);
+
+        // หากโหลดรูปโลโก้จริงแบบ CORS ไม่ได้ ให้คืนค่า null เพื่อคงการ์ด HTML ที่มีรูปจริงไว้บนหน้าจอ
+        if (!bannerImg) {
+            return null;
+        }
+
+        const W = 440;
+        const PAD_X = 22;
+        const INNER_W = W - PAD_X * 2; // 396
+        const SCALE = Math.min(Math.max(window.devicePixelRatio || 2.5, 2.5), 3);
+
+        // ---- 1) คำนวณขนาดแถบโลโก้/แบนเนอร์จริงด้านบน (คงสัดส่วนเดิม) ----
+        const BANNER_PAD_Y = 12;
+        const drawBannerW = 200;
+        const drawBannerH = 82;
+        const cropH = bannerImg.naturalWidth * drawBannerH / drawBannerW;
+        const cropY = (bannerImg.naturalHeight - cropH) / 2;
+        const bannerStripH = drawBannerH + BANNER_PAD_Y * 2;
+
+        // Canvas ชั่วคราวสำหรับวัดความสูงข้อความ
+        const measureCanvas = document.createElement('canvas');
+        const mCtx = measureCanvas.getContext('2d');
+        const fontFamily = '"Kanit", sans-serif';
+
+        // ---- 2) คำนวณขนาด Header สีแดง (เต็มความกว้าง จัดกึ่งกลาง) ----
+        let brandFontSize = 9.5;
+        const brandText = 'MITSUBISHI CHEMICAL • 4C BUILDING BLOCKS';
+        while (brandFontSize > 7.5) {
+            mCtx.font = `500 ${brandFontSize}px ${fontFamily}`;
+            if (mCtx.measureText(brandText).width <= INNER_W) break;
+            brandFontSize -= 0.5;
+        }
+
+        let titleFontSize = 24;
+        const titleText = 'THE WAY FORWARD 2027';
+        while (titleFontSize > 16) {
+            mCtx.font = `700 ${titleFontSize}px ${fontFamily}`;
+            if (mCtx.measureText(titleText).width <= INNER_W) break;
+            titleFontSize -= 0.5;
+        }
+
+        const subFontSize = 13.5;
+        const headerH = 20 + 15 + 5 + 32 + 4 + 20 + 20; // 116
+
+        // ---- 3) คำนวณขนาด Meta (NAME / DATE) ----
+        mCtx.font = `600 14.5px ${fontFamily}`;
+        const dateW = mCtx.measureText(cardPayload.date).width;
+        const nameMaxW = Math.max(150, INNER_W - dateW - 16);
+        const nameLines = wrapTextLines(mCtx, cardPayload.name, nameMaxW);
+        const metaLineH = 22;
+        const metaH = 13 + 14 + 3 + (nameLines.length * metaLineH) + 13;
+
+        // ---- 4) คำนวณขนาด Body (3 กล่อง) ----
+        const items = [
+            { tag: '1. CHOOSE', question: 'What will I develop?', value: cardPayload.choose, isBold: true },
+            { tag: '2. CHANGE', question: 'What will I do differently?', value: cardPayload.change, isBold: false },
+            { tag: '3. CREATE IMPACT', question: 'What impact will I make?', value: cardPayload.impact, isBold: false }
+        ];
+
+        const itemPadLeft = 18;
+        const itemPadRight = 14;
+        const itemTextMaxW = INNER_W - itemPadLeft - itemPadRight;
+        const valLineH = 24;
+        const itemGap = 14;
+        const bodyPadTop = 20;
+        const bodyPadBottom = 20;
+
+        const measuredItems = items.map(item => {
+            mCtx.font = `${item.isBold ? 600 : 400} 15px ${fontFamily}`;
+            const lines = wrapTextLines(mCtx, item.value, itemTextMaxW);
+            const h = 14 + 17 + 2 + 17 + 6 + (lines.length * valLineH) + 14;
+            return { ...item, lines, h };
+        });
+
+        const bodyH = bodyPadTop + bodyPadBottom +
+            measuredItems.reduce((sum, it) => sum + it.h, 0) +
+            itemGap * (measuredItems.length - 1);
+
+        // ---- 5) Footer & Total Height ----
+        const footerH = 42;
+        const totalH = bannerStripH + headerH + metaH + bodyH + footerH;
+
+        // ---- 6) วาดลง Canvas จริง ----
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(W * SCALE);
+        canvas.height = Math.round(totalH * SCALE);
+        const ctx = canvas.getContext('2d');
+        ctx.scale(SCALE, SCALE);
+        ctx.textBaseline = 'alphabetic';
+
+        const drawBaseline = (topY, fontSize, lineH) => topY + (lineH - fontSize) / 2 + fontSize * 0.78;
+
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, totalH);
+
+        ctx.save();
+        pathRoundRect(ctx, 0.75, 0.75, W - 1.5, totalH - 1.5, 12, 12, 12, 12);
+        ctx.clip();
+
+        // -- แถบโลโก้/แบนเนอร์จริงด้านบน --
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, W, bannerStripH);
+        const drawBannerX = (W - drawBannerW) / 2;
+        const drawBannerY = (bannerStripH - drawBannerH) / 2;
+        ctx.drawImage(bannerImg, 0, cropY, bannerImg.naturalWidth, cropH, drawBannerX, drawBannerY, drawBannerW, drawBannerH);
+
+        // -- แถบ Header สีแดง --
+        const headerY = bannerStripH;
+        const grad = ctx.createLinearGradient(0, headerY, W, headerY + headerH);
+        grad.addColorStop(0, '#E60012');
+        grad.addColorStop(1, '#b3000e');
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, headerY, W, headerH);
+
+        ctx.textAlign = 'center';
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.font = `500 ${brandFontSize}px ${fontFamily}`;
+        ctx.fillText(brandText, W / 2, drawBaseline(headerY + 20, brandFontSize, 15));
+
+        ctx.fillStyle = '#ffffff';
+        ctx.font = `700 ${titleFontSize}px ${fontFamily}`;
+        ctx.fillText(titleText, W / 2, drawBaseline(headerY + 40, titleFontSize, 32));
+
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        ctx.font = `300 ${subFontSize}px ${fontFamily}`;
+        ctx.fillText('Your Personal Development Journey', W / 2, drawBaseline(headerY + 76, subFontSize, 20));
+
+        // -- Meta (NAME / DATE) --
+        let y = bannerStripH + headerH;
+        ctx.fillStyle = '#fdf6f6';
+        ctx.fillRect(0, y, W, metaH);
+        ctx.strokeStyle = '#f0dede';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, y + metaH - 0.5);
+        ctx.lineTo(W, y + metaH - 0.5);
+        ctx.stroke();
+
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#888888';
+        ctx.font = `500 10px ${fontFamily}`;
+        ctx.fillText('NAME', PAD_X, drawBaseline(y + 13, 10, 14));
+
+        ctx.fillStyle = '#222222';
+        ctx.font = `600 14.5px ${fontFamily}`;
+        nameLines.forEach((ln, idx) => {
+            ctx.fillText(ln, PAD_X, drawBaseline(y + 30 + idx * metaLineH, 14.5, metaLineH));
+        });
+
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#888888';
+        ctx.font = `500 10px ${fontFamily}`;
+        ctx.fillText('DATE', W - PAD_X, drawBaseline(y + 13, 10, 14));
+
+        ctx.fillStyle = '#222222';
+        ctx.font = `600 14.5px ${fontFamily}`;
+        ctx.fillText(cardPayload.date, W - PAD_X, drawBaseline(y + 30, 14.5, metaLineH));
+
+        // -- Body (3 กล่อง) --
+        y += metaH;
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, y, W, bodyH);
+
+        let itemY = y + bodyPadTop;
+        for (const item of measuredItems) {
+            pathRoundRect(ctx, PAD_X + 0.5, itemY + 0.5, INNER_W - 1, item.h - 1, 0, 6, 6, 0);
+            ctx.fillStyle = '#fafafa';
+            ctx.fill();
+            ctx.strokeStyle = '#ebebeb';
+            ctx.lineWidth = 1;
+            ctx.stroke();
+
+            ctx.fillStyle = '#E60012';
+            ctx.fillRect(PAD_X, itemY, 4, item.h);
+
+            const tx = PAD_X + itemPadLeft;
+            ctx.textAlign = 'left';
+
+            ctx.fillStyle = '#E60012';
+            ctx.font = `600 12px ${fontFamily}`;
+            ctx.fillText(item.tag, tx, drawBaseline(itemY + 14, 12, 17));
+
+            ctx.fillStyle = '#777777';
+            ctx.font = `400 11.5px ${fontFamily}`;
+            ctx.fillText(item.question, tx, drawBaseline(itemY + 33, 11.5, 17));
+
+            ctx.fillStyle = item.isBold ? '#111111' : '#222222';
+            ctx.font = `${item.isBold ? 600 : 400} 15px ${fontFamily}`;
+            item.lines.forEach((ln, idx) => {
+                ctx.fillText(ln, tx, drawBaseline(itemY + 56 + idx * valLineH, 15, valLineH));
+            });
+
+            itemY += item.h + itemGap;
+        }
+
+        // -- Footer --
+        const footerY = bannerStripH + headerH + metaH + bodyH;
+        ctx.fillStyle = '#f5f5f5';
+        ctx.fillRect(0, footerY, W, footerH);
+        ctx.strokeStyle = '#e6e6e6';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(0, footerY + 0.5);
+        ctx.lineTo(W, footerY + 0.5);
+        ctx.stroke();
+
+        ctx.fillStyle = '#666666';
+        ctx.font = `400 11px ${fontFamily}`;
+        ctx.textAlign = 'left';
+        ctx.fillText('4C Application Assignment #2', PAD_X, drawBaseline(footerY + (footerH - 16) / 2, 11, 16));
+        ctx.textAlign = 'right';
+        ctx.fillText('THE WAY FORWARD 2027', W - PAD_X, drawBaseline(footerY + (footerH - 16) / 2, 11, 16));
+
+        ctx.restore();
+
+        pathRoundRect(ctx, 0.75, 0.75, W - 1.5, totalH - 1.5, 12, 12, 12, 12);
+        ctx.strokeStyle = '#e4e4e4';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        try {
+            return canvas.toDataURL('image/png');
+        } catch (err) {
+            console.warn('Canvas tainted by external image CORS:', err);
+            return null;
+        }
+    }
+
+    document.getElementById('assignment2Form').addEventListener('submit', function(e) {
+        e.preventDefault();
+        if (isSubmitted) return;
+        if (!validateStep1()) { updateStepUI(1); return; }
+        if (!validateStep2()) return;
 
         Swal.fire({
             title: 'ยืนยันการส่งข้อมูล?',
-            text: 'โปรดตรวจสอบความถูกต้องก่อนกดยืนยัน',
+            text: 'ระบบจะส่งคำตอบเข้าสู่ฐานข้อมูลพร้อมแสดงการ์ด The Way Forward 2027 ให้บันทึกเก็บไว้ในเครื่อง',
             icon: 'question',
             showCancelButton: true,
             confirmButtonColor: '#E60012',
             cancelButtonColor: '#555555',
             confirmButtonText: 'ยืนยันการส่ง',
             cancelButtonText: 'ยกเลิก'
-        }).then((result) => {
-            if (result.isConfirmed) {
-                Swal.fire({
-                    title: 'กำลังบันทึกข้อมูล...',
-                    allowOutsideClick: false,
-                    didOpen: () => Swal.showLoading()
-                });
+        }).then(async (result) => {
+            if (!result.isConfirmed) return;
 
-                const formData = new FormData();
-                formData.append('fullname', fullname);
-                formData.append('email', email);
-                formData.append('stakeholder', stakeholder.value);
-                formData.append('models', modelsChecked.join(', '));
-                formData.append('before_adapt', beforeAdapt);
-                formData.append('real_result', realResult);
-                formData.append('impact_rating', impactRating.value);
+            document.getElementById('submitBtn').disabled = true;
+            Swal.fire({
+                title: 'กำลังส่งข้อมูล...',
+                text: 'กรุณารอสักครู่',
+                allowOutsideClick: false,
+                didOpen: () => Swal.showLoading()
+            });
 
-                fetch(scriptURL, { method: 'POST', body: formData })
-                    .then(res => res.json())
-                    .then(data => {
-                        if (data.result === 'success') {
-                            Swal.fire({
-                                title: 'บันทึกสำเร็จ!',
-                                text: 'ระบบได้รับข้อมูล 4C Application Check-in #2 ของคุณเรียบร้อยแล้ว',
-                                icon: 'success',
-                                confirmButtonColor: '#E60012'
-                            }).then(() => {
-                                document.getElementById('assignment2Form').reset();
-                                document.querySelectorAll('.model-card').forEach(c => c.classList.remove('selected', 'expanded'));
-                                document.querySelectorAll('.btn-expand').forEach(b => b.innerHTML = 'ทบทวนเนื้อหา <span class="arrow">▼</span>');
-                                window.scrollTo(0, 0);
-                            });
-                        } else {
-                            throw new Error(data.error || 'Unknown error');
-                        }
-                    })
-                    .catch(err => {
-                        console.error(err);
-                        Swal.fire({
-                            title: 'เกิดข้อผิดพลาด',
-                            text: 'ไม่สามารถส่งข้อมูลได้ กรุณาลองใหม่อีกครั้ง',
-                            icon: 'error',
-                            confirmButtonColor: '#E60012'
-                        });
+            const modelsChecked = Array.from(document.querySelectorAll('input[name="models"]:checked')).map(el => el.value);
+            const formData = new FormData();
+            formData.append('fullname', document.getElementById('fullname').value.trim());
+            formData.append('email', document.getElementById('email').value.trim());
+            formData.append('stakeholder', document.querySelector('input[name="stakeholder"]:checked').value);
+            formData.append('models', modelsChecked.join(', '));
+            formData.append('before_adapt', document.getElementById('before_adapt').value.trim());
+            formData.append('real_result', document.getElementById('real_result').value.trim());
+            formData.append('impact_rating', document.querySelector('input[name="impact_rating"]:checked').value);
+            formData.append('goal_topic', document.getElementById('goal_topic').value);
+            formData.append('goal_what', document.getElementById('goal_what').value.trim());
+            formData.append('goal_impact', document.getElementById('goal_impact').value.trim());
+
+            try {
+                // 1) ส่งข้อมูลเข้า Google Sheets
+                const res = await fetch(scriptURL, { method: 'POST', body: formData });
+                const data = await res.json();
+
+                if (data.result !== 'success') {
+                    throw new Error(data.error || 'Server returned error');
+                }
+
+                // 2) ส่งสำเร็จ -> สลับไปโหมดแสดงเฉพาะการ์ดอย่างเดียว
+                isSubmitted = true;
+                populateSummaryCard();
+                updateStepUI('result');
+
+                Swal.update({ title: 'กำลังสร้างรูปการ์ด...', text: 'ส่งข้อมูลเรียบร้อยแล้ว กรุณารอสักครู่' });
+
+                let dataUrl = null;
+                try {
+                    dataUrl = await renderCardToImage();
+                } catch (imgErr) {
+                    console.error('Image generation failed:', imgErr);
+                }
+
+                if (dataUrl) {
+                    document.getElementById('generatedCardImg').src = dataUrl;
+                    document.getElementById('summaryCardCapture').classList.add('hidden');
+                    document.getElementById('generatedImageBox').classList.add('show');
+
+                    const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+                        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+                    if (!isIOS) {
+                        triggerDownload(dataUrl, cachedFilename);
+                    }
+
+                    Swal.fire({
+                        title: 'บันทึกสำเร็จ!',
+                        text: isIOS
+                            ? 'ส่งข้อมูลเรียบร้อยแล้ว สามารถกดค้างที่การ์ดเพื่อบันทึกลงรูปภาพได้เลยครับ'
+                            : 'ส่งข้อมูลและดาวน์โหลดรูปการ์ดเรียบร้อยแล้ว (หรือกดค้าง/คลิกขวาที่การ์ดเพื่อบันทึกซ้ำได้)',
+                        icon: 'success',
+                        confirmButtonColor: '#E60012'
                     });
+                } else {
+                    Swal.fire({
+                        title: 'ส่งข้อมูลสำเร็จ!',
+                        text: 'ระบบได้รับคำตอบของคุณแล้ว และแสดงการ์ดพร้อมโลโก้จริงบนหน้าจอ (หากไม่ดาวน์โหลดไฟล์ PNG อัตโนมัติ สามารถแคปหน้าจอการ์ดนี้เก็บไว้ได้เลยครับ)',
+                        icon: 'success',
+                        confirmButtonColor: '#E60012'
+                    });
+                }
+            } catch (err) {
+                console.error(err);
+                document.getElementById('submitBtn').disabled = false;
+                Swal.fire({
+                    title: 'เกิดข้อผิดพลาด',
+                    text: 'ไม่สามารถส่งข้อมูลได้ กรุณาลองใหม่อีกครั้ง',
+                    icon: 'error',
+                    confirmButtonColor: '#E60012'
+                });
             }
         });
     });
